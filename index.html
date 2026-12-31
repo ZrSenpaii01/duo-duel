@@ -171154,7 +171154,7 @@ function endMatch(){S.phase='end';S.ready=[false,false];const [a,b]=score(),ids=
   merge([{id:S.mid,g:S.game||'duel',t:Date.now(),p:ids,w:S.forfeit!=null?ids[1-S.forfeit]:a>b?ids[0]:b>a?ids[1]:'draw',s:[a,b]}])}
 const score=()=>S.game&&S.game!=='duel'?S.pts.slice():S.marks.map(m=>m.filter(Boolean).length);
 const fresh=starter=>S.game==='frantic'?newFrantic(S&&S.phase==='fround'?null:S):S.game==='uno'?newUno():S.game==='shithead'?newShit():S.game==='schocken'?newSchock():S.game==='durak'?newDurak():S.game==='word'?newWord(starter,S.wrules||'classic',S.wkind||'standard'):S.game==='board'?newBoard(starter,S.rows||5):Object.assign(newMatch(starter),{game:'duel'});
-const keep=()=>({solo:S.solo,level:S.level,players:S.players,handOnly:S.handOnly,seq:S.seq,game:S.game,rows:S.rows||5,step:S.step,wrules:S.wrules,wkind:S.wkind,drules:S.drules,cheat:S.cheat,hints:S.hints});
+const keep=()=>({solo:S.solo,level:S.level,players:S.players,handOnly:S.handOnly,seq:S.seq,game:S.game,rows:S.rows||5,step:S.step,wrules:S.wrules,wkind:S.wkind,drules:S.drules,cheat:S.cheat,hints:S.hints,flimit:S.flimit,fsix:S.fsix,fdiy:S.fdiy});
 function act(p,m){if(!S||(m.mid&&m.mid!==S.mid))return;
   if(m.a==='pick'&&S.phase==='pick'&&p===S.picker&&S.offers.includes(m.cat)){S.cat=m.cat;S.played.push(m.cat);S.qs=draw(m.cat,S.handOnly);S.qi=0;intro('question')}
   else if(m.a==='answer'&&S.phase==='question'&&m.k===S.round+'.'+S.qi&&S.ans[p]===null&&[-1,0,1,2,3].includes(m.i)){S.ans[p]=m.i;S.at=S.at||[0,0];S.at[p]=Math.max(0,deadline-Date.now());if(S.ans.every(x=>x!==null))finishQuestion();else push()}
@@ -171226,7 +171226,13 @@ function boardView(){const i=myIdx(),o=S.players[1-i];let h=head();
   if(rev)h+=`<p>${S.winner<0?'Nobody got it':(S.winner===i?'You':esc(S.players[S.winner].name))+' +'+S.val}</p>`;
   if(fin&&sent!==null)h+=`<p class="dim">Waiting for ${esc(o.name)}…</p>`;
   return h}
-function bindBuzz(){const z=$('#buzz');if(!z)return;z.onpointerdown=()=>{if(z.disabled||!S||S.phase!=='clue')return;z.disabled=true;z.dataset.done=1;z.textContent='Buzzed';doAct({a:'buzz',k:S.step,ms:S.dur-(deadline-Date.now())-S.lock})}}
+/* A tap only counts on the button it started on. The buzzer fires on touch-down and the answers
+   appear under the finger, so lifting it (or a quick second tap) must not pick one. */
+let pressed=null,buzzedAt=0;
+document.addEventListener('pointerdown',e=>{pressed=e.target.closest&&e.target.closest('button')},true);
+document.addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;const b=e.target.closest&&e.target.closest('button');
+  if(b&&(b!==pressed||(b.classList.contains('opt')&&Date.now()-buzzedAt<600))){e.preventDefault();e.stopPropagation()}},true);
+function bindBuzz(){const z=$('#buzz');if(!z)return;z.onpointerdown=()=>{if(z.disabled||!S||S.phase!=='clue')return;buzzedAt=Date.now();z.disabled=true;z.dataset.done=1;z.textContent='Buzzed';doAct({a:'buzz',k:S.step,ms:S.dur-(deadline-Date.now())-S.lock})}}
 
 /* ---------- Word Tiles: rules ---------- */
 const N=15,MID=112,VAL={A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10,'?':0};
@@ -171633,13 +171639,13 @@ function openHost(){
     c.on('data',m=>{
       if(m.t==='hello'){
         const other=S.players[1];
-        if(other&&other.pid!==m.pid&&conn&&conn.open&&conn!==c){c.send({t:'full'});return}
+        if(other&&other.pid!==m.pid&&conn&&conn.open&&conn!==c&&Date.now()-lastSeen<5000){c.send({t:'full'});return}
         if(conn&&conn!==c)conn.close();
         conn=c;lastSeen=Date.now();
         S.players[1]={pid:String(m.pid),name:String(m.name).slice(0,14),av:AV.includes(m.av)?m.av:AV[0]};
         banner('');resume();sendHistory();push();return}
       if(c!==conn)return;lastSeen=Date.now();
-      if(m.t==='h'){merge(m.h);render()}else if(m.t==='act')act(1,m)});
+      if(m.t==='h'){merge(m.h);render()}else if(m.t==='cancel'){if(running())cancelMatch()}else if(m.t==='act')act(1,m)});
     c.on('close',()=>{if(c===conn)lost()})});
   peer.on('disconnected',()=>{if(me_===peer&&!me_.destroyed)setTimeout(()=>{if(me_===peer)try{me_.reconnect()}catch(e){}},1500)});
   peer.on('error',e=>{if(me_!==peer)return;
@@ -171656,7 +171662,7 @@ function join(code){role='guest';room=code;LS.set('joined',code);joinErr='';S=nu
 function openGuest(){if(role!=='guest')return;const me_=peer=new Peer(opts());peer.on('open',dial);
   peer.on('disconnected',()=>{if(me_===peer&&!me_.destroyed)setTimeout(()=>{if(me_===peer)try{me_.reconnect()}catch(e){}},1500)});
   peer.on('error',e=>{if(me_!==peer)return;
-    if(e.type==='peer-unavailable'){banner('Room '+room+' is not open yet. Retrying…');setTimeout(dial,2500)}
+    if(e.type==='peer-unavailable'){banner('Room '+room+' not found. Your partner needs the game open on screen. Retrying…');setTimeout(dial,2500)}
     else if(!peer.open){banner('Cannot reach the connection service. Retrying…');peer.destroy();setTimeout(openGuest,3000)}})}
 let dialing=0;
 function dial(){if(role!=='guest'||(conn&&conn.open)||!peer||peer.destroyed||!peer.open||Date.now()-dialing<2000)return;dialing=Date.now();
@@ -171669,6 +171675,8 @@ function dial(){if(role!=='guest'||(conn&&conn.open)||!peer||peer.destroyed||!pe
     if(m.t==='state'){S=m.s;merge(m.h);if(TIMED.includes(S.phase)){const k=S.mid+':'+S.step;if(k!==qkey){qkey=k;deadline=Date.now()+m.left;(S.phase==='intro'?[]:S.game==='board'?[S.clue]:S.qs).forEach(x=>seen.add(hash(x.q)));saveSeen()}}onState()}});
   c.on('close',()=>{if(c===conn)lost()})}
 setInterval(()=>{if(!conn||conn.fake)return;send({t:'ping'});if(Date.now()-lastSeen>9000){const c=conn;conn=null;try{c.close()}catch(e){}lost()}},2000);
+/* keep trying: a single dropped retry must not leave the guest stuck on "Reconnecting" */
+setInterval(()=>{if(role==='guest'&&!(conn&&conn.open)&&Date.now()-dialing>9000)dial()},2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();lastSeen=Date.now();if(peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()}});
 function quit(){clearTimeout(hostTimer);clearTimeout(buzzTimer);qkey='';joined=1;lastScore='';const p=peer;role=null;conn=null;peer=null;S=null;online=false;banner('');p&&p.destroy();render(true)}
 
@@ -172452,14 +172460,14 @@ const seg=(title,opts,cur,set,dis)=>`<h3>${title}</h3><div class="seg">${opts.ma
 function render(){
   if(dragging&&!holdingCard()){redrawLater=true;return}
   const i=myIdx();let h='';
-  const q=$('#quit');q.hidden=!role||!S||S.phase==='lobby';
+  const q=$('#quit');q.hidden=!role||!S||S.phase==='lobby';if(!quitArm)q.textContent=running()?'End game':'Quit';
   if(!role){
     h=`<h3>Your name</h3><input id="nm" maxlength="14" placeholder="Name" value="${esc(me.name)}"><h3>Avatar</h3><div class="avs">${AV.map(a=>btn(a,()=>{me.name=$('#nm').value.trim();me.av=a;LS.set('av',a);render()},a===me.av?'on':'')).join('')}</div><h3>Play</h3>`;
     const need=fn=>()=>{me.name=$('#nm').value.trim();if(!me.name){$('#nm').focus();$('#nm').placeholder='Enter your name first';return}LS.set('name',me.name);unlock();sfx.tap();fn()};
     if(joinErr)h+=`<p>${joinErr}</p>`;
     if(urlRoom)h+=btn('Join room '+esc(urlRoom),need(()=>join(urlRoom)),'pri');
     const sv=LS.get('save');
-    if(!urlRoom&&sv&&sv.S.phase!=='lobby'&&sv.S.phase!=='end'&&sv.S.players[1])h+=btn('Resume your match',need(()=>sv.S.solo?solo(sv.S):host(sv.room,sv.S)),'pri');
+    if(!urlRoom&&sv&&sv.S.phase!=='lobby'&&sv.S.phase!=='end'&&sv.S.players[1])h+=btn('Resume your match',need(()=>sv.S.solo?solo(sv.S):host(sv.room,sv.S)),'pri')+btn('Cancel saved match',()=>{LS.set('save',null);sfx.tap();render(true)},'alt');
     h+=btn('Create a game',need(()=>host(LS.get('room')||rid(5).toUpperCase(),null)),urlRoom?'':'pri');
     h+=btn('Play against the computer',need(()=>solo()));
     h+=`<h3>Or join with a code</h3><input id="rc" maxlength="5" placeholder="Room code" autocapitalize="characters" autocorrect="off">${btn('Join',need(()=>{const c=$('#rc').value.trim().toUpperCase();if(c.length===5)join(c)}))}
@@ -172543,8 +172551,10 @@ function render(){
 let lastScore='';
 /* quit needs a second tap, so a stray touch cannot end a match */
 let quitArm=0;
-$('#quit').onclick=()=>{const b=$('#quit');if(Date.now()-quitArm>3000){quitArm=Date.now();b.textContent='Tap again to quit';setTimeout(()=>b.textContent='Quit',3000);return}
-  b.textContent='Quit';quitArm=0;if(role==='host'){LS.set('save',null);clearTimeout(hostTimer);clearTimeout(buzzTimer);delete S.pausedLeft;S=Object.assign({phase:'lobby'},keep());if(!conn)S.players.length=1;push()}else quit()};
+function running(){return!!(S&&S.phase!=='lobby'&&S.phase!=='end')}
+function cancelMatch(){clearTimeout(hostTimer);clearTimeout(buzzTimer);FG=null;deadline=0;S=Object.assign({phase:'lobby'},keep());if(!conn)S.players.length=1;push()}
+$('#quit').onclick=()=>{const b=$('#quit'),end=running();if(Date.now()-quitArm>3000){quitArm=Date.now();b.textContent=end?'Tap again to end':'Tap again to quit';setTimeout(()=>{quitArm=0;b.textContent=running()?'End game':'Quit'},3000);return}
+  quitArm=0;if(end&&role==='host')cancelMatch();else if(end&&conn&&conn.open)send({t:'cancel'});else{if(role==='host')LS.set('save',null);quit()}};
 function choose(n){const key=S.game==='board'?S.step:S.round+'.'+S.qi,tag=S.mid+':'+key+':';
   if(!['question','answer','final'].includes(S.phase)||drawn.startsWith(tag))return;drawn=tag+n;doAct({a:'answer',k:key,i:n});if(S&&['question','answer','final'].includes(S.phase))render()}
 let lastSec=0;
