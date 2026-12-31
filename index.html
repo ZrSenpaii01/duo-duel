@@ -191,6 +191,7 @@ button.pri,.dk .dend button.pri{background:#0a0b0c;color:#e8d9a8;border:1px soli
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tags span{font-size:11px;padding:3px 7px;border:1px solid #b99a4b80;color:#e8d9a8}
 .hlast{display:flex;flex-direction:column;align-items:center;gap:22px;padding:70px 0;text-align:center}.lastcards{display:flex;gap:8px;justify-content:center;scale:1.35;margin:30px 0}.lastcards .pc{position:static}
 .sreveal{text-align:center;padding-top:20px}.srow{margin:18px 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.srow .dice{justify-content:center;margin:10px 0}.srow b{display:block;min-height:30px;font:600 24px "Grenze",serif;color:#e8d9a8}.srow.pop .die{animation:spop .45s ease-out}@keyframes spop{0%{transform:scale(1.5) rotate(-20deg);filter:brightness(2.5)}100%{transform:none}}
+.pbox.out{opacity:.4}.sk.many .opps{zoom:.72}.sk.many .felt.mid{min-height:74px}.sreveal.many .srow{margin:8px 0;padding:6px}.sreveal.many .die{width:44px;height:44px;padding:6px}.sreveal.many .die i{width:8px;height:8px}
 .evline{font-size:12px;margin-top:6px;padding:6px 8px;border-left:3px solid #e53e3e;background:var(--panel)}.info{font-size:12px;min-height:34px;text-align:center;color:var(--text);margin-bottom:4px}
 .powers{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pw{width:auto;flex:1;margin:0;padding:7px 4px;font-size:12px;background:#0a0b0c;color:#f7d94c;border:1px solid #f7d94c66;border-radius:2px}.pw.on{background:#f7d94c;color:#101213}.pw.used{opacity:.3;text-decoration:line-through}
 .sheet>div{max-height:80vh;overflow:auto}.colors.many{grid-template-columns:repeat(5,1fr);gap:5px}.colors.many button{padding:12px 2px;font-size:13px}.colors .colp{color:#c487ff}.colors button.gold{overflow-wrap:anywhere}
@@ -171153,16 +171154,21 @@ function afterReveal(){if(S.phase!=='reveal')return;
   if(S.round>=ROUNDS)endMatch();
   push()}
 function endMatch(){S.phase='end';S.ready=[false,false];const [a,b]=score(),ids=S.players.map(p=>p.pid);
-  merge([{id:S.mid,g:S.game||'duel',t:Date.now(),p:ids,w:S.forfeit!=null?ids[1-S.forfeit]:a>b?ids[0]:b>a?ids[1]:'draw',s:[a,b]}])}
+  merge([{id:S.mid,g:S.game||'duel',t:Date.now(),p:ids.slice(0,2),w:S.players.length>2?(S.loser===0?ids[1]:S.loser===1?ids[0]:'draw'):S.forfeit!=null?ids[1-S.forfeit]:a>b?ids[0]:b>a?ids[1]:'draw',s:[a,b]}])}
 const score=()=>S.game&&S.game!=='duel'?S.pts.slice():S.marks.map(m=>m.filter(Boolean).length);
 const fresh=starter=>S.game==='frantic'?newFrantic(S&&S.phase==='fround'?null:S):S.game==='uno'?newUno():S.game==='shithead'?newShit():S.game==='schocken'?newSchock():S.game==='durak'?newDurak():S.game==='word'?newWord(starter,S.wrules||'classic',S.wkind||'standard'):S.game==='board'?newBoard(starter,S.rows||5):Object.assign(newMatch(starter),{game:'duel'});
-const keep=()=>({solo:S.solo,level:S.level,players:S.players,handOnly:S.handOnly,seq:S.seq,game:S.game,rows:S.rows||5,step:S.step,wrules:S.wrules,wkind:S.wkind,drules:S.drules,cheat:S.cheat,hints:S.hints,flimit:S.flimit,fsix:S.fsix,fdiy:S.fdiy});
+const BOTN=['Bruno','Greta','Kalle','Mitzi','Otto','Frieda','Paule','Rosa','Hugo','Lotte','Egon','Trudi','Fiete','Nelly','Kurt','Wanda','Bosse','Juna','Lenny','Ida'],BOTI=['🦊','🐼','🐸','🦁','🐨','🐯','🐙','🦄','🐧','🐝','🐱','🐶','🦉','🦝','🐺','🐻','🐷','🐵','🦈','🐲'];
+/* two humans first, then this match's computer players with new names and icons */
+function seatBots(){const base=S.players.slice(0,2),n=S.game==='schocken'&&!S.solo?S.bots||0:0,taken=base.map(p=>p.av),
+  names=shuffle(BOTN.filter(x=>!base.some(p=>p.name===x))),icons=shuffle(BOTI.filter(x=>!taken.includes(x)));
+  S.players=base.concat(Array.from({length:n},(_,k)=>({pid:'bot'+(k+2),name:names[k],av:icons[k],bot:true})))}
+const keep=()=>({bots:S.bots,solo:S.solo,level:S.level,players:S.players,handOnly:S.handOnly,seq:S.seq,game:S.game,rows:S.rows||5,step:S.step,wrules:S.wrules,wkind:S.wkind,drules:S.drules,cheat:S.cheat,hints:S.hints,flimit:S.flimit,fsix:S.fsix,fdiy:S.fdiy});
 function act(p,m){if(!S||(m.mid&&m.mid!==S.mid))return;
   if(m.a==='pick'&&S.phase==='pick'&&p===S.picker&&S.offers.includes(m.cat)){S.cat=m.cat;S.played.push(m.cat);S.qs=draw(m.cat,S.handOnly);S.qi=0;intro('question')}
   else if(m.a==='answer'&&S.phase==='question'&&m.k===S.round+'.'+S.qi&&S.ans[p]===null&&[-1,0,1,2,3].includes(m.i)){S.ans[p]=m.i;S.at=S.at||[0,0];S.at[p]=Math.max(0,deadline-Date.now());if(S.ans.every(x=>x!==null))finishQuestion();else push()}
   else if(m.a==='next'&&S.phase==='roundEnd'){S.ready[p]=true;if(S.ready.every(Boolean)){S.phase='pick';S.picker=(S.starter+S.round)%2;S.offers=offers(S.played);S.qi=0}push()}
-  else if(m.a==='rematch'&&S.phase==='end'){S.ready[p]=true;if(S.ready.every(Boolean)){const k=keep();S=Object.assign(fresh(1-S.starter),k)}push()}
-  else if(m.a==='lobby'&&S.phase==='end'){S=Object.assign({phase:'lobby'},keep());push()}
+  else if(m.a==='rematch'&&S.phase==='end'){S.ready[p]=true;if(S.ready.every(Boolean)){seatBots();const k=keep();S=Object.assign(fresh(1-S.starter),k)}push()}
+  else if(m.a==='lobby'&&S.phase==='end'){S=Object.assign({phase:'lobby'},keep());S.players=S.players.slice(0,2);push()}
   else if(S.game==='board')boardAct(p,m)
   else if(S.game==='word')wordAct(p,m)
   else if(S.game==='durak')durakAct(p,m)
@@ -171800,25 +171806,34 @@ function sRank(d){const s=d.slice().sort((a,b)=>b-a),ones=d.filter(x=>x===1).len
   if(s[0]===s[2])return{score:4000+s[0],lids:3,name:'General '+s[0]+s[0]+s[0]};
   if(s[0]-s[1]===1&&s[1]-s[2]===1)return{score:2000+s[0],lids:2,name:'Straße '+s[2]+'-'+s[0]};
   return{score:1000+v,lids:1,name:''+v}}
-function newSchock(){const starter=rnd(2);
-  return{phase:'splay',game:'schocken',mid:rid(12),half:1,halves:[0,0],stock:13,lids:[0,0],starter,turn:starter,max:3,rolls:[0,0],dice:[[0,0,0],[0,0,0]],lock:[[0,0,0],[0,0,0]],hide:[[0,0,0],[0,0,0]],show:null,last:null,loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
-const sReset=who=>{S.starter=S.turn=who;S.max=3;S.rolls=[0,0];S.dice=[[0,0,0],[0,0,0]];S.lock=[[0,0,0],[0,0,0]];S.hide=[[0,0,0],[0,0,0]];S.show=null};
+const sZero=n=>Array.from({length:n},()=>[0,0,0]);
+function newSchock(){const n=S.players.length,starter=rnd(n);
+  return{phase:'splay',game:'schocken',mid:rid(12),half:1,halves:Array(n).fill(0),stock:13,lids:Array(n).fill(0),starter,turn:starter,max:3,rolls:Array(n).fill(0),dice:sZero(n),lock:sZero(n),hide:sZero(n),final:null,show:null,last:null,loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
+/* who still plays: the two finalists, and after the stock is gone only those with lids */
+const sIn=p=>S.final?S.final.includes(p):S.stock>0||S.lids[p]>0;
+const sOrder=()=>S.players.map((x,k)=>(S.starter+k)%S.players.length).filter(sIn);
+const sReset=who=>{const n=S.players.length;S.starter=S.turn=who;S.max=3;S.rolls=Array(n).fill(0);S.dice=sZero(n);S.lock=sZero(n);S.hide=sZero(n);S.show=null};
 const sSixes=(d,lock)=>[0,1,2].filter(k=>!lock[k]&&d[k]===6);
 const sTurned=(d,lock)=>{const six=sSixes(d,lock),n=d.slice();six.slice(0,-1).forEach(k=>n[k]=1);return n};
-/* both are done: whoever has two sixes under the cup decides after the reveal */
-function sFinish(){const hide=(S.hide||[[0,0,0],[0,0,0]]).map(h=>h.slice()),pend=[0,1].map(p=>hide[p].some(Boolean)&&sSixes(S.dice[p],S.lock[p]).length>=2);
+/* all are done: whoever has two sixes under the cup decides after the reveal */
+function sFinish(){const order=sOrder(),hide=S.hide.map(h=>h.slice()),pend=S.players.map((x,p)=>order.includes(p)&&hide[p].some(Boolean)&&sSixes(S.dice[p],S.lock[p]).length>=2);
   if(!pend.some(Boolean))return sResolve(rid(8));
-  S.show={id:rid(8),first:S.starter,hide,dice:S.dice.map(d=>d.slice()),pend,turned:false};devent('show',{})}
+  S.show={id:rid(8),order,hide,dice:S.dice.map(d=>d.slice()),pend,turned:false};devent('show',{})}
 function sResolve(id,turned){
-  const r=S.dice.map(sRank),win=r[0].score===r[1].score?S.starter:r[0].score>r[1].score?0:1,lose=1-win;
+  const order=sOrder(),r=S.dice.map(sRank);
+  /* a tie: the best is the first who threw it, the worst is the last */
+  let win=order[0],lose=order[0];
+  for(const p of order){if(r[p].score>r[win].score)win=p;if(r[p].score<=r[lose].score)lose=p}
   let moved,from='stock';
-  if(r[win].lids===13){moved=13-S.lids[lose];S.stock=0;S.lids=[0,0];S.lids[lose]=13}
+  if(r[win].lids===13){moved=13-S.lids[lose];S.stock=0;S.lids=S.lids.map((x,p)=>p===lose?13:0)}
   else if(S.stock){moved=Math.min(r[win].lids,S.stock);S.stock-=moved;S.lids[lose]+=moved}
   else{from='winner';moved=Math.min(r[win].lids,S.lids[win]);S.lids[win]-=moved;S.lids[lose]+=moved}
-  S.last={id:turned?id+'t':id,turned:!!turned,first:S.starter,hide:(S.hide||[[0,0,0],[0,0,0]]).map(h=>h.slice()),dice:S.dice.map(d=>d.slice()),names:r.map(x=>x.name),win,lose,moved,from};
+  S.last={id:turned?id+'t':id,turned:!!turned,order,hide:S.hide.map(h=>h.slice()),dice:S.dice.map(d=>d.slice()),names:r.map(x=>x.name),win,lose,moved,from};
   if(S.lids[lose]>=13){S.halves[lose]++;
     if(S.halves[lose]>=2){S.loser=lose;S.pts=[S.halves[1],S.halves[0]];devent('over',{p:lose});endMatch();return}
-    S.half++;S.stock=13;S.lids=[0,0];devent('half',{p:lose,moved})}
+    S.half++;S.stock=13;S.lids=S.lids.map(()=>0);
+    const had=S.halves.map((h,p)=>h?p:-1).filter(p=>p>=0);if(had.length===2)S.final=had;
+    devent('half',{p:lose,moved})}
   else devent('lids',{p:lose,moved});
   sReset(lose)}
 function schockAct(p,m){
@@ -171836,11 +171851,13 @@ function schockAct(p,m){
     if(S.rolls[p])for(const k of (m.keep||[]))if(k>=0&&k<3)lock[k]=1;
     if(lock.every(Boolean))return;
     const rolled=[];for(let k=0;k<3;k++)if(!lock[k]){d[k]=d3();rolled.push(k)}
-    S.rolls[p]++;S.hide=S.hide||[[0,0,0],[0,0,0]];if(S.rolls[p]>=S.max)for(const k of rolled)S.hide[p][k]=1;devent('roll',{p,rolled})}
-  else if(m.a==='sturn'){const six=[0,1,2].filter(k=>!lock[k]&&d[k]===6);if(!S.rolls[p]||S.rolls[p]>=S.max||six.length<2)return;
+    S.rolls[p]++;if(S.rolls[p]>=S.max)for(const k of rolled)S.hide[p][k]=1;devent('roll',{p,rolled})}
+  else if(m.a==='sturn'){const six=sSixes(d,lock);if(!S.rolls[p]||S.rolls[p]>=S.max||six.length<2)return;
     six.slice(0,six.length-1).forEach(k=>{d[k]=1;lock[k]=1});devent('turn6',{p})}
   else if(m.a==='sstand'){if(!S.rolls[p])return;
-    if(p===S.starter){S.max=S.rolls[p];S.turn=1-p;devent('stand',{p})}else sFinish()}
+    if(p===S.starter)S.max=S.rolls[p];
+    const order=sOrder(),next=order[order.indexOf(p)+1];
+    if(next===undefined)sFinish();else{S.turn=next;devent('stand',{p})}}
   else return;
   push()}
 
@@ -171849,42 +171866,43 @@ const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const die=(v,cls='',attr='')=>`<button class="die ${cls}" ${attr}>${v>0?Array.from({length:9},(_,k)=>`<i class="${PIPS[v].includes(k)?'on':''}"></i>`).join(''):'<b>?</b>'}</button>`;
 const lidPile=(n,id)=>`<div class="lids" id="${id}">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}<span>${n}</span></div>`;
 function schockView(){
-  const i=myIdx(),o=1-i,my=S.turn===i,key=S.mid+':'+S.turn+':'+S.rolls[S.turn];
+  const i=myIdx(),n=S.players.length,my=S.turn===i,key=S.mid+':'+S.turn+':'+S.rolls[S.turn];
   if(C.mid!==key)C={mid:key,keep:[],arm:false};
   if(sRevealing())return sRevealView();
-  const d=S.dice;
-  const row=p=>{const mine=p===i,shown=S.dice[p],rolled=S.rolls[p]>0,hide=S.hide?S.hide[p]:[0,0,0],covered=hide.some(Boolean);
-    return`<div class="seat${mine?' mine':''}${acting(p)?' active':''}"><span class="av">${S.players[p].av}</span><span>${mine?'You':esc(S.players[p].name)}</span><span class="halves">${[0,1].map(k=>`<b class="${k<S.halves[p]?'on':''}">½</b>`).join('')}</span></div>
-    <div class="tray" id="tray${mine?'M':'O'}">${lidPile(S.lids[p],'lids'+(mine?'M':'O'))}<div class="dice">${[0,1,2].map(k=>die(!rolled||hide[k]?0:shown[k],(S.lock[p][k]?'locked ':'')+(mine&&C.keep.includes(k)?'keep':''),mine&&my&&rolled&&S.rolls[p]<S.max&&!S.lock[p][k]?`data-k="${k}"`:'disabled')).join('')}</div>
-    <small>${rolled?(covered?'Under the cup':sRank(shown).name)+' · roll '+S.rolls[p]:'&nbsp;'}</small></div>`};
-  let h=`<div class="dk sk">${row(o)}<div class="felt mid"><div class="cup" id="cup"></div><div class="stockbox"><em>${S.half>2?'Final':'Half '+S.half}</em>${lidPile(S.stock,'stock')}</div></div>`;
-  if(S.last&&!S.rolls[0]&&!S.rolls[1]){const L=S.last;h+=`<div class="result">${[o,i].map(p=>`<div class="${L.lose===p?'lost':'won'}"><span>${p===i?'You':esc(S.players[p].name)}</span><span class="mini">${L.dice[p].map(v=>die(v,'sm','disabled')).join('')}</span><b>${L.names[p]}</b></div>`).join('')}</div>`}
-  h+=`<div class="status">${my?(S.rolls[i]?'Keep dice by tapping them':S.starter===i?'Your round: up to 3 rolls':'Your turn: up to '+S.max+' rolls'):esc(S.players[o].name)+' is rolling…'}</div>${row(i)}<div class="dacts">`;
-  if(my){const r=S.rolls[i],sixes=[0,1,2].filter(k=>!S.lock[i][k]&&d[i][k]===6).length;
+  const d=S.dice,name=p=>p===i?'You':esc(S.players[p].name);
+  const row=p=>{const mine=p===i,shown=S.dice[p],rolled=S.rolls[p]>0,hide=S.hide?S.hide[p]:[0,0,0],covered=hide.some(Boolean),out=!sIn(p);
+    return`<div class="pbox${out?' out':''}"><div class="seat${mine?' mine':''}${S.turn===p?' active':''}"><span class="av">${S.players[p].av}</span><span>${name(p)}</span><span class="halves">${[0,1].map(k=>`<b class="${k<S.halves[p]?'on':''}">½</b>`).join('')}</span></div>
+    <div class="tray" id="tray${p}">${lidPile(S.lids[p],'lids'+p)}<div class="dice">${[0,1,2].map(k=>die(!rolled||hide[k]?0:shown[k],(S.lock[p][k]?'locked ':'')+(mine&&C.keep.includes(k)?'keep':''),mine&&my&&rolled&&S.rolls[p]<S.max&&!S.lock[p][k]?`data-k="${k}"`:'disabled')).join('')}</div>
+    <small>${out?'Out of this half':rolled?(covered?'Under the cup':sRank(shown).name)+' · roll '+S.rolls[p]:'&nbsp;'}</small></div></div>`};
+  const others=Array.from({length:n-1},(_,k)=>(i+1+k)%n);
+  let h=`<div class="dk sk${n>2?' many':''}"><div class="opps">${others.map(row).join('')}</div><div class="felt mid"><div class="cup" id="cup"></div><div class="stockbox"><em>${S.final?'Final':'Half '+S.half}</em>${lidPile(S.stock,'stock')}</div></div>`;
+  if(S.last&&S.rolls.every(x=>!x)){const L=S.last;h+=`<div class="result">${L.order.map(p=>`<div class="${L.lose===p?'lost':L.win===p?'won':''}"><span>${name(p)}</span><span class="mini">${L.dice[p].map(v=>die(v,'sm','disabled')).join('')}</span><b>${L.names[p]}</b></div>`).join('')}</div>`}
+  h+=`<div class="status">${my?(S.rolls[i]?'Keep dice by tapping them':S.starter===i?'Your round: up to 3 rolls':'Your turn: up to '+S.max+' rolls'):esc(S.players[S.turn].name)+' is rolling…'}</div>${row(i)}<div class="dacts">`;
+  if(my){const r=S.rolls[i],sixes=sSixes(d[i],S.lock[i]).length;
     if(r&&r<S.max&&sixes>=2)h+=btn(sixes===3?'6 6 6 → 1 1':'6 6 → 1',()=>{C.keep=[];doAct({a:'sturn'})},'gold');
     if(r<S.max&&!S.lock[i].every(Boolean)&&C.keep.length<3-S.lock[i].filter(Boolean).length)h+=btn(r?'Roll again':'Roll',()=>doAct({a:'sroll',keep:C.keep.slice()}),'pri');
     if(r)h+=btn('Done',()=>doAct({a:'sstand'}),'pri')}
   h+=`</div>${btn(C.arm?'Tap again to give up':'Give up',()=>{if(C.arm)doAct({a:'sforfeit'});else{C.arm=true;wredraw()}},'giveup')}`;
   return h+'</div>'}
 let SR={id:'',step:0,done:''};
-function sRevealing(){if(S.game!=='schocken')return false;if(S.show)return S.phase==='splay';const L=S.last;return!!L&&!!L.id&&SR.done!==L.id&&S.forfeit==null&&(S.phase==='end'||S.phase==='splay'&&!S.rolls[0]&&!S.rolls[1])}
-function sRevealView(){const L=S.show||S.last,i=myIdx();
+function sRevealing(){if(S.game!=='schocken')return false;if(S.show)return S.phase==='splay';const L=S.last;return!!L&&!!L.order&&SR.done!==L.id&&S.forfeit==null&&(S.phase==='end'||S.phase==='splay'&&S.rolls.every(x=>!x))}
+function sRevealView(){const L=S.show||S.last,i=myIdx(),len=L.order.length;
   const go=(ms,f)=>{const id=SR.id;setTimeout(()=>{if(SR.id!==id||!S||S.game!=='schocken')return;f();render()},ms)};
   if(SR.id!==L.id){
-    if(L.turned&&SR.id+'t'===L.id){SR.id=L.id;SR.step=2;go(2600,()=>{SR.done=SR.id})}
-    else{SR.id=L.id;SR.step=0;go(900,()=>{SR.step=1;sfx.clack()});go(2800,()=>{SR.step=2;sfx.clack()});go(5200,()=>{SR.done=SR.id})}}
-  const row=(p,n)=>{const open=SR.step>n;return`<div class="srow${open&&SR.step===n+1?' pop':''}"><span>${S.players[p].av} ${p===i?'You':esc(S.players[p].name)}</span><div class="dice">${L.dice[p].map((v,k)=>die(open||!L.hide[p][k]?v:0,'','disabled')).join('')}</div><b>${open?sRank(L.dice[p]).name:'&nbsp;'}</b></div>`};
-  let h=`<div class="dk sk sreveal"><h2>Reveal</h2>${row(L.first,0)}${row(1-L.first,1)}`;
-  if(S.show&&SR.step>=2){
+    if(L.turned&&SR.id+'t'===L.id){SR.id=L.id;SR.step=len;go(2600,()=>{SR.done=SR.id})}
+    else{SR.id=L.id;SR.step=0;L.order.forEach((p,k)=>go(900+1900*k,()=>{SR.step=k+1;sfx.clack()}));go(900+1900*(len-1)+2400,()=>{SR.done=SR.id})}}
+  const row=(p,k)=>{const open=SR.step>k;return`<div class="srow${open&&SR.step===k+1?' pop':''}"><span>${S.players[p].av} ${p===i?'You':esc(S.players[p].name)}</span><div class="dice">${L.dice[p].map((v,j)=>die(open||!L.hide[p][j]?v:0,'','disabled')).join('')}</div><b>${open?sRank(L.dice[p]).name:'&nbsp;'}</b></div>`};
+  let h=`<div class="dk sk sreveal${len>2?' many':''}"><h2>Reveal</h2>${L.order.map(row).join('')}`;
+  if(S.show&&SR.step>=len){
     if(S.show.pend[i]){const three=sSixes(S.dice[i],S.lock[i]).length===3;
       h+=`<div class="dacts">${btn(three?'6 6 6 → 1 1':'6 6 → 1',()=>doAct({a:'ssix',yes:true}),'gold')}${btn('Keep '+sRank(S.dice[i]).name,()=>doAct({a:'ssix',yes:false}),'pri')}</div>`}
-    else h+=`<div class="status">${esc(S.players[1-i].name)} is deciding about the sixes…</div>`}
+    else h+=`<div class="status">${S.show.pend.map((x,p)=>x?esc(S.players[p].name):'').filter(Boolean).join(' and ')} deciding about the sixes…</div>`}
   return h+'</div>'}
 function bindSchock(){app.querySelectorAll('.die[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,at=C.keep.indexOf(k);at>=0?C.keep.splice(at,1):C.keep.push(k);sfx.place();render()})}
 function animateSchock(){
   if(sRevealing())return;
   const ev=S.ev,id=S.mid+':'+ev.n,fresh=dSeen!==id;dSeen=id;if(!fresh||still())return;const i=myIdx();
-  if(ev.t==='roll'){const tray=app.querySelector(ev.p===i?'#trayM':'#trayO'),cup=app.querySelector('#cup');if(!tray)return;
+  if(ev.t==='roll'){const tray=app.querySelector('#tray'+ev.p),cup=app.querySelector('#cup');if(!tray)return;
     sfx.dice();if(navigator.vibrate)navigator.vibrate([20,40,20,40,30]);
     cup&&cup.animate([0,1,2,3,4,5,6,7,8].map(k=>({transform:k===8?'none':`translate(${(k%2?1:-1)*14}px,${ev.p===i?18:-18}px) rotate(${(k%2?1:-1)*16}deg)`})),{duration:520});
     const dice=tray.querySelectorAll('.die');ev.rolled.forEach((k,n)=>dice[k].animate([{transform:`translate(${(Math.random()-.5)*120}px,${ev.p===i?-90:90}px) rotate(${360+Math.random()*360}deg) scale(1.5)`,opacity:0},{opacity:1,offset:.25},{transform:'translate(0,6px) rotate(-12deg) scale(.92)',offset:.82},{transform:'none'}],{duration:560,delay:420+n*90,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));
@@ -171895,11 +171913,11 @@ function animateSchock(){
     sfx.clack();const aus=L.names[L.win]==='Schock aus';
     stamp(L.names[L.win],who+(L.lose===i?' take ':' takes ')+L.moved+(L.moved===1?' lid':' lids'),L.lose===i?'red':'gold',1700);
     if(aus){sfx.boom();fxEl('flash red','',700);shake(28)}
-    const a=app.querySelector(L.from==='stock'?'#stock':L.win===i?'#lidsM':'#lidsO')?.getBoundingClientRect(),b=app.querySelector(L.lose===i?'#lidsM':'#lidsO')?.getBoundingClientRect();
+    const a=app.querySelector(L.from==='stock'?'#stock':'#lids'+L.win)?.getBoundingClientRect(),b=app.querySelector('#lids'+L.lose)?.getBoundingClientRect();
     if(a&&b)for(let k=0;k<L.moved;k++){const c=fxEl('lid','',1700,`left:${a.left+20}px;top:${a.top+14}px`);c.animate([{transform:'none'},{transform:`translate(${(b.left-a.left)/2}px,${(b.top-a.top)/2-50}px) scale(1.4)`,offset:.5},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px)`}],{duration:600,delay:500+k*70,fill:'both',easing:'ease-in-out'});setTimeout(sfx.place,1100+k*70)}
     if(ev.t==='half')setTimeout(()=>{sfx.lose();stamp(S.half>2?'FINAL!':'Half lost',who+' lost the half',L.lose===i?'red':'gold',1800)},1900)}}
 function schockEnd(){const i=myIdx(),lose=S.loser===i;
-  return`<div class="dk dend"><div class="big">${lose?'🍺':'👑'}</div><h2>${lose?'You lose the game':'You win the game'}</h2><p class="drink">${lose?'This round is on you':esc(S.players[S.loser].name)+' buys the next round'}</p>${record()}${btn(S.ready[i]?'Waiting for partner…':'Rematch',()=>doAct({a:'rematch'}),'pri',S.ready[i])}${btn('Change game',()=>doAct({a:'lobby'}))}${btn('Leave',()=>{LS.set('save',null);quit()},'alt')}</div>`}
+  return`<div class="dk dend"><div class="big">${lose?'🍺':'👑'}</div><h2>${lose?'You lose the game':S.players.length>2?esc(S.players[S.loser].name)+' loses the game':'You win the game'}</h2><p class="drink">${lose?'This round is on you':esc(S.players[S.loser].name)+' buys the next round'}</p>${record()}${btn(S.ready[i]?'Waiting for partner…':'Rematch',()=>doAct({a:'rematch'}),'pri',S.ready[i])}${btn('Change game',()=>doAct({a:'lobby'}))}${btn('Leave',()=>{LS.set('save',null);quit()},'alt')}</div>`}
 function endFx(){const id=S.mid+':end';if(dSeen===id)return;dSeen=id;const lose=S.loser===myIdx();
   sfx.boom();setTimeout(lose?sfx.lose:sfx.win,350);stamp(S.game==='shithead'?(lose?'SHITHEAD!':'WIN!'):lose?'PROST!':'WIN!','',lose?'red':'gold',1800);if(!lose)confetti()}
 
@@ -172322,13 +172340,14 @@ function botShit(){
   if(S.level==='hard'&&S.hands[0].length+S.up[0].filter(Boolean).length<=2){const high=ok.slice().sort((a,b)=>hv(b[0])-hv(a[0]));c=ok.find(x=>x[0]==='7')||high[0]}
   const same=list.filter(x=>x[0]===c[0]);
   return{a:'hplay',cards:S.level==='easy'||(special(c)&&S.pile.length<6)?[c]:same}}
-function botSchock(){
-  const d=S.dice[1],lock=S.lock[1],r=S.rolls[1];if(!r)return{a:'sroll'};
+function botSchock(b=1){
+  const d=S.dice[b],lock=S.lock[b],r=S.rolls[b];if(!r)return{a:'sroll'};
   const now=sRank(d),more=r<S.max;
   if(more&&[0,1,2].filter(k=>!lock[k]&&d[k]===6).length>=2&&S.level!=='easy')return{a:'sturn'};
   if(!more)return{a:'sstand'};
-  const chase=S.starter===0?(!(S.hide&&S.hide[0].some(Boolean))?sRank(S.dice[0]).score:byLevel(1500,2000,4000)):byLevel(1500,2000,4000);
-  if(S.level==='easy'?Math.random()<.45:now.score>chase||(S.starter===0&&now.score===6000))return{a:'sstand'};
+  const seen=S.players.map((x,p)=>p!==b&&S.rolls[p]&&!S.hide[p].some(Boolean)?sRank(S.dice[p]).score:null).filter(x=>x!==null);
+  const chase=seen.length?Math.min(...seen):byLevel(1500,2000,4000);
+  if(S.level==='easy'?Math.random()<.45:now.score>chase||(S.starter!==b&&now.score===6000))return{a:'sstand'};
   const keep=[0,1,2].filter(k=>!lock[k]&&d[k]===1);
   if(!keep.length&&S.level==='hard'){const six=[0,1,2].find(k=>!lock[k]&&d[k]===6);if(six!==undefined&&lock.some(Boolean))keep.push(six)}
   if(keep.length+lock.filter(Boolean).length>=3)return{a:'sstand'};
@@ -172426,8 +172445,10 @@ function botPlan(){
   if(p==='wplay'&&S.turn===1)return once(()=>({...botWord(),n:S.moves}),between(1400,2600),p+S.mid+S.moves+S.racks[1].join(''));
   if(p==='hsetup'&&!S.done[1])return once(botShit,900,p+S.ev.n);
   if(p==='hplay'&&S.turn===1)return once(botShit,between(1100,2000),p+S.mid+S.ev.n);
-  if(p==='splay'&&S.show)return S.show.pend[1]?once(()=>({a:'ssix',yes:sRank(sTurned(S.dice[1],S.lock[1])).score>sRank(S.dice[1]).score}),6500,p+S.mid+'six'+S.show.id):null;
-  if(p==='splay'&&S.turn===1)return once(botSchock,S.rolls[1]?between(1500,2200):S.last&&!S.rolls[0]?6500:1100,p+S.mid+S.ev.n);
+  if(p==='splay'){if(!S.solo&&!conn)return null;
+    if(S.show){const b=S.show.pend.findIndex((x,k)=>x&&S.players[k].bot);return b<0?null:{by:b,key:p+S.mid+'six'+S.show.id+b,d:3000+1900*S.show.order.length,f:()=>({a:'ssix',yes:sRank(sTurned(S.dice[b],S.lock[b])).score>sRank(S.dice[b]).score})}}
+    const b=S.turn;if(!S.players[b].bot&&!(S.solo&&b===1))return null;
+    return{by:b,key:p+S.mid+S.ev.n,d:S.rolls[b]?between(1200,1900):S.last&&S.rolls.every(x=>!x)?3000+1900*S.last.order.length:1100,f:()=>botSchock(b)}}
   if(p==='fplay'&&(S.need?S.need.p===1:S.turn===1))return once(botFrantic,S.need?900:between(1100,1900),p+S.mid+S.ev.n+'.'+(S.need?S.need.id:0));
   if(p==='fround'&&!S.ready[1]&&S.ready[0])return once(()=>({a:'fnext'}),600,p+S.mid);
   if(p==='uplay'&&S.turn===1)return once(botUno,S.open===0?2600:between(1100,2000),p+S.mid+S.ev.n);
@@ -172435,13 +172456,13 @@ function botPlan(){
   return null}
 let plan=null;
 setInterval(()=>{
-  if(!S||!S.solo||role!=='host'||dragging&&!holdingCard()){plan=null;return}
+  if(!S||!(S.solo||S.game==='schocken'&&S.players.some(x=>x&&x.bot))||role!=='host'||dragging&&!holdingCard()){plan=null;return}
   if(S.game==='word'&&!TRIE&&S.phase==='wplay')trie();
   const next=botPlan(),key=next&&S.mid+':'+next.key;
   if(!next){plan=null;return}
-  if(!plan||plan.key!==key){plan={key,at:Date.now()+next.d,f:next.f};return}
+  if(!plan||plan.key!==key){plan={key,at:Date.now()+next.d,f:next.f,by:next.by};return}
   if(Date.now()<plan.at)return;
-  const m=plan.f();plan=null;if(m)act(1,{...m,mid:S.mid})},200);
+  const m=plan.f(),by=plan.by??1;plan=null;if(m)act(by,{...m,mid:S.mid})},200);
 
 /* ---------- UI ---------- */
 let prev='';
@@ -172519,6 +172540,8 @@ function render(){
       h+=`<p class="dim">36 cards. Each lost round gives a letter; spell DURAK and you lose.${S.drules==='passing'?' Passing: answer with the same rank to send the attack back.':''}${S.cheat?' Cheating: sneak in wrong cards. Tap a card to call it, but a wrong call means you pick up.':''}</p>`}
     if(S.game==='shithead')h+='<p class="dim">Get rid of all your cards. Whoever is left holding some is the Shithead and drinks.</p>';
     if(S.game==='schocken')h+='<p class="dim">Pub dice with 13 lids. Lose two halves and the round is on you.</p>';
+    if(S.game==='schocken'&&!S.solo){h+=seg('Computer players',[[0,'None'],[1,'1'],[2,'2']],S.bots||0,v=>{S.bots=v;push()},!hostMe);
+      if(S.bots)h+=seg('Their skill',[['easy','Easy'],['medium','Medium'],['hard','Hard']],S.level||'medium',v=>{S.level=v;push()},!hostMe)}
     if(S.game==='uno')h+='<p class="dim">Match colour or symbol. First empty hand wins. Call “Last card!” or get caught.</p>';
     if(S.game==='frantic'){h+='<p class="dim">Get rid of your cards. Black numbers set off events. Lowest score wins.</p>';
       h+=seg('Play until',[[0,'1 round'],[137,'137 pts'],[179,'179 pts']],S.flimit??137,v=>{S.flimit=v;push()});
@@ -172527,7 +172550,7 @@ function render(){
     if(S.game==='board')h+=seg('Board size',[[5,'25 tiles'],[3,'15 tiles']],S.rows||5,v=>{S.rows=v;push()},!hostMe);
     if(!S.game||S.game==='duel'||S.game==='board')h+=seg('Questions',[[false,'All'],[true,'Checked only']],!!S.handOnly,v=>{S.handOnly=v;push()},!hostMe);
     if(S.players[1])h+=record();
-    h+=hostMe?btn('Start match',()=>{sfx.tap();const k=keep();S=Object.assign(fresh(rnd(2)),k);push()},'pri',!S.players[1]||!conn):`<p>Waiting for ${esc(S.players[0].name)} to start…</p>`;
+    h+=hostMe?btn('Start match',()=>{sfx.tap();seatBots();const k=keep();S=Object.assign(fresh(rnd(2)),k);push()},'pri',!S.players[1]||!conn):`<p>Waiting for ${esc(S.players[0].name)} to start…</p>`;
     h+=btn('Leave',quit,'alt');
   }else if(S.phase==='intro'){h=head()+introView()}
   else if(S.phase==='wplay'){h=wordView()}
@@ -172587,7 +172610,7 @@ let lastScore='';
 /* quit needs a second tap, so a stray touch cannot end a match */
 let quitArm=0;
 function running(){return!!(S&&S.phase!=='lobby'&&S.phase!=='end')}
-function cancelMatch(){clearTimeout(hostTimer);clearTimeout(buzzTimer);FG=null;deadline=0;S=Object.assign({phase:'lobby'},keep());if(!conn)S.players.length=1;push()}
+function cancelMatch(){clearTimeout(hostTimer);clearTimeout(buzzTimer);FG=null;deadline=0;S=Object.assign({phase:'lobby'},keep());S.players=S.players.slice(0,conn?2:1);push()}
 $('#quit').onclick=()=>{const b=$('#quit'),end=running();if(Date.now()-quitArm>3000){quitArm=Date.now();b.textContent=end?'Tap again to end':'Tap again to quit';setTimeout(()=>{quitArm=0;b.textContent=running()?'End game':'Quit'},3000);return}
   quitArm=0;if(end&&role==='host')cancelMatch();else if(end&&conn&&conn.open)send({t:'cancel'});else{if(role==='host')LS.set('save',null);quit()}};
 function choose(n){const key=S.game==='board'?S.step:S.round+'.'+S.qi,tag=S.mid+':'+key+':';
