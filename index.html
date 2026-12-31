@@ -84,7 +84,7 @@ button{transition:transform .1s,background-color .2s,border-color .2s,opacity .2
 @keyframes land{from{transform:scale(1.9);opacity:0}}
 .preview{min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;color:var(--dim)}.preview.yes{color:var(--good);font-weight:700}.preview.no{color:var(--warn)}
 .rack{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.rt{position:relative;margin:0;padding:0;height:52px;background:var(--text);color:var(--bg);font-size:24px;font-weight:700}
-.rt{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.rt.ghost{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-70%) scale(1.1);box-shadow:0 6px 16px #000a}.ff{margin-top:14px;color:var(--dim)}
+.rt{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.rt.ghost{position:fixed;z-index:9;pointer-events:none;height:40px;font-size:20px;background:var(--warn);transform:translate(-50%,-125%);box-shadow:0 6px 16px #000a}.ff{margin-top:14px;color:var(--dim)}
 .fx{position:fixed;z-index:20;pointer-events:none}
 .fx.pop{font:600 38px "Grenze",serif;color:var(--text);text-shadow:0 2px 8px #000,0 0 2px #000;animation:pop 1.5s ease-out both}.fx.pop.mine{color:var(--good)}.fx.pop.big{font-size:56px;color:var(--warn)}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.4)}20%{opacity:1;transform:translate(-50%,-100%) scale(1.25)}35%{transform:translate(-50%,-105%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-210%)}}
@@ -94,50 +94,57 @@ button{transition:transform .1s,background-color .2s,border-color .2s,opacity .2
 @keyframes toast{0%{opacity:0;margin-bottom:-16px}12%,82%{opacity:1;margin-bottom:0}100%{opacity:0}}
 .rack.deal .rt{animation:deal .35s var(--d) cubic-bezier(.2,.9,.2,1.3) backwards}.cell.pend.still{animation:none}@keyframes deal{from{opacity:0;transform:translateY(18px) scale(.8)}}
 .cell.pend{animation:land .22s ease-out}
+.cell.pend{touch-action:none;cursor:grab}.cell.over{outline:2px solid #fff;outline-offset:-1px;filter:brightness(1.6)}
+.pl.active .av,.seat.active .av{display:inline-grid;place-items:center;width:44px;height:44px;margin:0 auto;border-radius:50%;box-shadow:0 0 0 2px #f5dc5a,0 0 14px #f5dc5a;background:#f5dc5a22;animation:turnring 1.2s ease-in-out infinite}
+.seat.active .av{width:36px;height:36px;margin:0}.pl.active .nm{color:var(--warn);font-weight:700}.pl.active .nm:before{content:"▸ "}.seat.active>span:nth-child(2){color:#f5dc5a}
+@keyframes turnring{50%{scale:1.14;box-shadow:0 0 0 4px #f5dc5a,0 0 24px #f5dc5a}}
 .rt small{position:absolute;right:4px;bottom:2px;font-size:10px}.rt.on{transform:translateY(-6px);background:var(--warn)}.rt.used{opacity:.2}
 .acts{display:grid;grid-template-columns:2fr 1fr;gap:4px}.acts.four{grid-template-columns:repeat(4,1fr)}.acts.four button{padding:10px 2px;font-size:14px}
 .letters{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.letters button{margin:0;padding:10px 0}
 .pcard{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-left:3px solid var(--warn);background:var(--panel);padding:10px 14px}.pcard span{font-size:13px;color:var(--dim);font-weight:400}.pcard.on{background:#3a3418}
 .seg:has(>:nth-child(4)){flex-wrap:wrap}.seg:has(>:nth-child(4))>*{flex:1 0 46%}
-body.durak{background:radial-gradient(ellipse at 50% 38%,#1f7a4c 0,#115233 45%,#072a1b 100%) fixed;overflow-x:hidden}
-body.durak header{background:#04180f;border-color:#8a6d2f}
-.dk{--gold:#e8c15a;padding-top:6px}
-.seat{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:#f3ead2}.seat .av{font-size:22px}
-.letters_{margin-left:auto;display:flex;gap:3px}.letters_ b{width:20px;height:24px;display:grid;place-items:center;border:1px solid #e8c15a55;border-radius:3px;color:#e8c15a44;font-size:13px}
-.letters_ b.on{background:var(--gold);color:#241a02;box-shadow:0 0 8px #e8c15a99}
-.pc{position:relative;width:62px;height:90px;flex:none;border-radius:7px;background:linear-gradient(160deg,#fffdf6,#ece4d0);color:#17181a;box-shadow:0 2px 6px #0008;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;backface-visibility:visible}
-.pc.red{color:#c3222e}.pc .cn{position:absolute;left:5px;top:4px;font:700 17px/1 "Grenze",serif;text-align:center}.pc .cn i{display:block;font-style:normal;font-size:13px}
-.pc .cn.low{left:auto;top:auto;right:5px;bottom:4px;rotate:180deg}.pc .mid_{position:absolute;inset:0;display:grid;place-items:center;font-size:30px}
-.pc.court .mid_{inset:17px 13px;border:2px solid #c9a24a;border-radius:4px;background:#e8c15a2e;font-size:28px}.pc.ace .mid_{font-size:42px}
-.pc.tr:after{content:"";position:absolute;inset:2px;border:2px solid #e8c15a;border-radius:6px;pointer-events:none}
-.pc.back{background:repeating-linear-gradient(45deg,#0000 0 5px,#e8c15a40 5px 6px),repeating-linear-gradient(-45deg,#0000 0 5px,#e8c15a40 5px 6px),#7c1f28;border:3px solid #f3ead2}
+.dk{padding-top:6px}
+.seat{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--text);background:var(--panel);border-radius:2px;padding:7px 10px}.seat .av{font-size:22px}
+.letters_{margin-left:auto;display:flex;gap:3px}.letters_ b{width:20px;height:24px;display:grid;place-items:center;border-radius:2px;background:#101213;color:#4a4f52;font:600 14px "Grenze",serif}
+.letters_ b.on{background:#f5dc5a;color:#101213}
+.pc{position:relative;width:62px;height:90px;flex:none;box-sizing:border-box;border-radius:5px;background:linear-gradient(175deg,#24292b,#171a1c);border:1px solid #4a5054;color:#e6e3da;box-shadow:0 2px 8px #000b;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pc.red{color:#f0605c}
+.pc .cn{position:absolute;left:5px;top:4px;font:600 18px/1 "Grenze",serif;text-align:center}.pc .cn i{display:block;font-style:normal;font-size:12px;margin-top:1px}
+.pc .cn.low{left:auto;top:auto;right:5px;bottom:4px;rotate:180deg}
+.pc .mid_{position:absolute;inset:0;display:grid;place-items:center;font-size:28px}
+.pc.court .mid_{inset:16px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid currentColor;border-radius:2px;background:#0c0e0f;box-shadow:inset 0 0 0 2px #0c0e0f,inset 0 0 0 3px #ffffff1a}
+.pc.court .mid_ b{font:600 27px/1 "Grenze",serif}.pc.court .mid_ i{font-style:normal;font-size:12px}
+.pc.ace .mid_{inset:19px 8px;font-size:34px;border-top:1px solid #ffffff26;border-bottom:1px solid #ffffff26}
+.pc.tr{border-color:#f5dc5a;background:linear-gradient(175deg,#35311c,#191a17)}.pc.tr:before{content:"";position:absolute;left:28%;right:28%;top:0;height:3px;background:#f5dc5a;border-radius:0 0 2px 2px}
+.pc.back{background:#0d0f10;border:1px solid #5a6064}.pc.back:before{content:"";position:absolute;inset:4px;border:1px solid #33393c;border-radius:3px;background:repeating-linear-gradient(45deg,#0000 0 6px,#ffffff0a 6px 7px),repeating-linear-gradient(-45deg,#0000 0 6px,#ffffff0a 6px 7px)}
+.pc.back:after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;rotate:45deg;border:1px solid #f5dc5a;background:#0d0f10;box-shadow:inset 0 0 0 3px #0d0f10,inset 0 0 0 9px #f5dc5a99}
 .fan{display:flex;justify-content:center}.fan>.pc{margin-left:calc(var(--step) - 62px)}.fan>.pc:first-child{margin-left:0}
-.opp{min-height:66px;margin:4px 0 8px}.opp>.pc{width:44px;height:64px;margin-left:calc(var(--step) - 44px)}.opp>.pc:first-child{margin-left:0}
-.felt{position:relative;min-height:262px;border:2px solid #e8c15a66;border-radius:22px;box-shadow:inset 0 0 40px #0006;padding:8px}
+.opp{min-height:66px;margin:6px 0 8px}.opp>.pc{width:44px;height:64px;margin-left:calc(var(--step) - 44px)}.opp>.pc:first-child{margin-left:0}
+.felt{position:relative;min-height:262px;background:#141718;border:1px solid #262a2c;border-radius:2px;padding:8px}
 .piles{display:flex;justify-content:space-between;height:66px;padding:0 6px}.deck,.disc{position:relative;width:96px;height:66px}
-.deck .pc,.disc .pc{position:absolute;width:44px;height:64px}.deck .trump{left:46px;rotate:90deg}.deck .trump .cn{font-size:13px}.deck .trump .mid_{font-size:18px}.deck .trump .cn.low{display:none}
-.deck .stack{left:6px;box-shadow:2px 2px 0 #f3ead2,4px 4px 0 #7c1f28,0 4px 10px #000a}.disc .pc{right:14px}
-.deck em{position:absolute;left:8px;bottom:-14px;font-style:normal;font-weight:700;font-size:13px;color:#f3ead2}.deck em{white-space:nowrap}.deck em span{font-size:17px}.deck em span.red{color:#ff6470}.tsym{position:absolute;left:14px;top:6px;font-size:44px;color:#111}.tsym.red{color:#ff6470}
+.deck .pc,.disc .pc{position:absolute;width:44px;height:64px}.deck .trump{left:46px;rotate:90deg}.deck .trump .cn{font-size:14px}.deck .trump .mid_{font-size:18px;inset:0;border:0;background:none;box-shadow:none}.deck .trump .mid_ b{display:none}.deck .trump .mid_ i{font-size:18px}.deck .trump .cn.low{display:none}
+.deck .stack{left:6px;box-shadow:2px 2px 0 #5a6064,3px 3px 0 #0d0f10,4px 4px 0 #3a4043}.disc .pc{right:14px}
+.deck em{position:absolute;left:8px;bottom:-14px;white-space:nowrap;font-style:normal;font-weight:700;font-size:13px;color:var(--dim)}.deck em span{font-size:17px;color:var(--text)}.deck em span.red{color:#f0605c}
+.tsym{position:absolute;left:14px;top:6px;font-size:44px;color:var(--text)}.tsym.red{color:#f0605c}
 .pairs{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 14px;padding:14px 0 18px}
 .pair{position:relative;width:74px;height:108px}.pair .pc{position:absolute;left:0;top:0;cursor:pointer}.pair .def{left:14px;top:18px;rotate:10deg;z-index:1}
-.pc.accused{outline:3px solid #ff4d4d;box-shadow:0 0 18px #ff4d4d;animation:wob .5s infinite alternate}@keyframes wob{to{scale:1.07}}
-.status{text-align:center;font-weight:700;color:#f3ead2;min-height:22px;margin:8px 0 2px}
-.dacts{display:flex;gap:8px;min-height:52px}.dacts button{margin:0;flex:1}.dacts .pri{background:var(--gold);color:#241a02}.dacts .gold{border:1px solid var(--gold);color:var(--gold);background:#0004}.dacts .danger{background:#c3222e;color:#fff;flex:2}
+.pc.accused{outline:2px solid #e53e3e;box-shadow:0 0 18px #e53e3e;animation:wob .5s infinite alternate}@keyframes wob{to{scale:1.07}}
+.status{text-align:center;font:600 17px "Grenze",serif;color:var(--hi);min-height:24px;margin:8px 0 2px}
+.dacts{display:flex;gap:4px;min-height:52px}.dacts button{margin:0;flex:1}.dacts .gold{border:1px solid #f5dc5a;color:#f5dc5a}.dacts .danger{background:#e53e3e;color:#fff;flex:2}
 .hand{margin-top:14px;min-height:112px}.hand .pc{touch-action:none;cursor:grab;transition:box-shadow .2s}.hand .fan+.fan{margin-top:-30px;position:relative}
-.hand .pc.sel{box-shadow:0 0 0 3px #fff,0 12px 22px #000a;z-index:2}.hand .pc.hint{box-shadow:0 0 0 3px #7dffa0,0 0 14px #7dffa0}
-.hand .pc.sel.hint{box-shadow:0 0 0 3px #fff,0 0 18px #7dffa0}
-.seat.mine{margin-top:10px}.giveup{background:none;color:#f3ead288;font-size:13px}
-.pc.ghost{position:fixed;z-index:25;pointer-events:none;transform:translate(-50%,-60%) scale(1.15);box-shadow:0 16px 26px #000a}.pc.ghost.flying{transform:translate(-50%,-50%)}
-.opp .pc{box-shadow:0 2px 4px #0008}
-.fx.dust{width:7px;height:7px;border-radius:50%;animation:spark .9s cubic-bezier(.1,.8,.3,1) both}
-.fx.ring{width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid #fff;animation:ring .55s ease-out both}.fx.ring.gold{border-color:#f4cf6a;box-shadow:0 0 20px #f4cf6a}@keyframes ring{to{scale:5;opacity:0}}
-.fx.flash{inset:0;animation:flash .45s ease-out both}.fx.flash.gold{background:#f4cf6a55}.fx.flash.red{background:#ff2a2a99;animation-duration:.7s}.fx.flash.blue{background:#3aa0ff77;animation-duration:.7s}@keyframes flash{to{opacity:0}}
-.fx.stamp{left:0;right:0;top:36%;text-align:center;animation:stamp var(--ms) both}.fx.stamp strong{display:block;font:600 54px/1 "Grenze",serif;color:#fff;letter-spacing:1px;text-shadow:0 4px 0 #0009,0 0 26px var(--sc)}
-.fx.stamp span{display:inline-block;margin-top:8px;padding:6px 14px;background:#000c;border-radius:4px;color:#fff;font-weight:700}
-.fx.stamp.red{--sc:#ff2a2a}.fx.stamp.blue{--sc:#3aa0ff}.fx.stamp.gold{--sc:#f4cf6a}.fx.stamp.green{--sc:#48ff88}
+.hand .pc.sel{border-color:#fff;box-shadow:0 0 0 2px #fff,0 12px 22px #000c;z-index:2}.hand .pc.hint{border-color:#48bb78;box-shadow:0 0 0 1px #48bb78,0 0 12px #48bb7899}
+.hand .pc.sel.hint{border-color:#fff;box-shadow:0 0 0 2px #fff,0 0 18px #48bb78}
+.seat.mine{margin-top:10px}.giveup{background:none;color:var(--dim);font-size:13px}
+.pc.ghost{position:fixed;z-index:25;pointer-events:none;transform:translate(-50%,-60%) scale(1.15);box-shadow:0 16px 26px #000c}.pc.ghost.flying{transform:translate(-50%,-50%)}
+.fx.dust{width:6px;height:6px;border-radius:1px;animation:spark .9s cubic-bezier(.1,.8,.3,1) both}
+.fx.ring{width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid #e6e3da;animation:ring .55s ease-out both}.fx.ring.gold{border-color:#f5dc5a;box-shadow:0 0 20px #f5dc5a}@keyframes ring{to{scale:5;opacity:0}}
+.fx.flash{inset:0;animation:flash .45s ease-out both}.fx.flash.gold{background:#f5dc5a40}.fx.flash.red{background:#e53e3e88;animation-duration:.7s}.fx.flash.blue{background:#48bb7866;animation-duration:.7s}@keyframes flash{to{opacity:0}}
+.fx.stamp{left:0;right:0;top:36%;text-align:center;animation:stamp var(--ms) both}.fx.stamp strong{display:block;font:600 52px/1 "Grenze",serif;color:#f3f1ea;text-shadow:0 3px 0 #000c,0 0 22px var(--sc)}
+.fx.stamp span{display:inline-block;margin-top:8px;padding:6px 14px;background:#0a0b0c;border:1px solid var(--sc);border-radius:2px;color:#f3f1ea;font-weight:700}
+.fx.stamp.red{--sc:#e53e3e}.fx.stamp.blue{--sc:#48bb78}.fx.stamp.gold{--sc:#f5dc5a}.fx.stamp.green{--sc:#48bb78}
 @keyframes stamp{0%{opacity:0;scale:3.2;rotate:-14deg}14%{opacity:1;scale:.92;rotate:-5deg}20%{scale:1.06}26%,82%{opacity:1;scale:1;rotate:-4deg}100%{opacity:0;scale:1.15;rotate:-4deg}}
-.fx.rain{top:-50px;color:#f3ead2;animation:fall 2.6s linear both}.fx.rain.red{color:#ff6470}
-.dend{text-align:center}.dend .seat{margin:10px 0;text-align:left}.dend .big{font-size:84px;margin-top:14px;animation:zoomin .7s cubic-bezier(.2,.9,.2,1.4) backwards}.dend h2{color:#f3ead2}
+.fx.rain{top:-50px;color:#dedbd2;animation:fall 2.6s linear both}.fx.rain.red{color:#f0605c}
+.dend{text-align:center}.dend .seat{margin:6px 0;text-align:left}.dend .big{font-size:84px;margin-top:14px;animation:zoomin .7s cubic-bezier(.2,.9,.2,1.4) backwards}.dend h2{color:var(--hi)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @keyframes fall{to{transform:translateY(110vh) rotate(500deg)}}
 </style></head><body><header><div><b>Duo Duel</b><button id="quit" hidden>Quit</button><button id="mute"></button></div></header><div id="app"></div><div id="banner"></div>
@@ -171266,15 +171273,36 @@ function place(r,c){if(S.board[c]||W.pend.some(t=>t.i===c))return render();
   const l=S.racks[myIdx()][r];W.sel=null;
   if(l==='?'){W.blank={i:c,r};return wredraw()}
   W.pend.push({i:c,r,l,b:false});W.newest=c;sfx.place();render();wbad();W.newest=null}
-function dragTile(el,r){el.onpointerdown=ev=>{if(ev.button)return;const x0=ev.clientX,y0=ev.clientY;let ghost=null;
-  const move=e=>{if(!ghost){if(Math.hypot(e.clientX-x0,e.clientY-y0)<8)return;ghost=el.cloneNode(true);ghost.className='rt ghost';ghost.style.width=el.offsetWidth+'px';document.body.appendChild(ghost);el.style.opacity=.3;sfx.lift()}
-    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'};
-  const up=e=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
-    if(!ghost)return e.type==='pointerup'?rackTap(r):null;ghost.remove();
-    const t=e.type==='pointerup'&&document.elementFromPoint(e.clientX,e.clientY),to=t&&t.closest('.rt'),cell=t&&t.closest('.cell');
-    if(to){const a=W.order.indexOf(r),b=W.order.indexOf(+to.dataset.r);if(a>=0&&b>=0){W.order.splice(a,1);W.order.splice(b,0,r)}sfx.tap();render()}
-    else if(cell&&!W.mode)place(r,+cell.dataset.c);else render()};
-  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
+/* one drag helper for tiles and cards. Touch gestures are claimed outright (iOS Safari otherwise
+   may treat them as scrolling), and redraws wait until the finger lifts so the dragged element stays. */
+let dragging=false,redrawLater=false;
+function dragger(el,{tap,make,move:over,drop}){
+  el.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  el.onpointerdown=ev=>{if(ev.button||dragging)return;unlock();dragging=true;const id=ev.pointerId,x0=ev.clientX,y0=ev.clientY;let g=null;
+    const block=e=>e.preventDefault();document.addEventListener('touchmove',block,{passive:false});
+    const move=e=>{if(e.pointerId!==id)return;if(!g){if(Math.hypot(e.clientX-x0,e.clientY-y0)<8)return;g=make();document.body.appendChild(g);el.style.opacity=.25;sfx.lift()}
+      g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';over&&over(g,e)};
+    const up=e=>{if(e.pointerId!==id)return;removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);document.removeEventListener('touchmove',block);
+      dragging=false;const ok=e.type==='pointerup';
+      if(g){if(ok)drop(g,e);g.remove();el.style.opacity=''}else if(ok)tap();
+      document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+      if(redrawLater){redrawLater=false;render()}};
+    addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
+/* the square under the lifted tile (what you see), falling back to the one under the finger */
+function tileTarget(g,e){const at=(x,y)=>document.elementFromPoint(x,y),f=at(e.clientX,e.clientY);
+  if(f&&f.closest('.rack'))return{rt:f.closest('.rt'),rack:true};
+  const b=g.getBoundingClientRect(),v=at(b.left+b.width/2,b.top+b.height/2),cell=(v&&v.closest('.cell'))||(f&&f.closest('.cell'));return{cell}}
+const tileGhost=(el,w)=>{const g=el.cloneNode(true);g.className='rt ghost';g.removeAttribute('style');g.style.width=w+'px';g.querySelector('small')||g.appendChild(document.createElement('small'));return g};
+const hover=(g,e)=>{const t=tileTarget(g,e).cell;document.querySelectorAll('.cell.over').forEach(x=>x!==t&&x.classList.remove('over'));t&&t.classList.add('over')};
+function dragTile(el,r){dragger(el,{tap:()=>rackTap(r),make:()=>tileGhost(el,36),move:hover,drop:(g,e)=>{const t=tileTarget(g,e);
+  if(t.rt){const a=W.order.indexOf(r),b=W.order.indexOf(+t.rt.dataset.r);if(a>=0&&b>=0){W.order.splice(a,1);W.order.splice(b,0,r);W.letters=W.order.map(n=>S.racks[myIdx()][n])}sfx.tap();render()}
+  else if(t.cell&&!W.mode)place(r,+t.cell.dataset.c);else render()}})}
+/* a tile already laid this turn: drag to another square, or back to the rack */
+function dragPlaced(el,from){el.onclick=null;dragger(el,{tap:()=>cellTap(from),make:()=>tileGhost(el,36),move:hover,drop:(g,e)=>{
+  const t=tileTarget(g,e),at=W.pend.findIndex(x=>x.i===from);if(at<0)return render();
+  if(t.rack){const p=W.pend.splice(at,1)[0];if(t.rt){const b=W.order.indexOf(+t.rt.dataset.r),a=W.order.indexOf(p.r);if(a>=0&&b>=0){W.order.splice(a,1);W.order.splice(b,0,p.r)}}sfx.tap()}
+  else if(t.cell){const to=+t.cell.dataset.c;if(to!==from&&!S.board[to]&&!W.pend.some(x=>x.i===to)){W.pend[at]={...W.pend[at],i:to};W.newest=to;sfx.place()}}
+  render();wbad();W.newest=null}})}
 const wredraw=()=>{sfx.tap();render()};
 function wbad(){if(W.pend.length>1&&/not in the word/.test(evaluate(S,W.pend,W.arm).err||''))setTimeout(sfx.no,90)}
 function cellTap(i){
@@ -171332,7 +171360,7 @@ function wordFx(){if(!S.log||(S.phase!=='wplay'&&S.phase!=='end'))return;const i
     const sc=document.querySelector('.score');if(sc){const to=S.pts.slice(),from=to.map((v,p)=>p===x.p?v-x.pts:v),t0=performance.now();
       const step=t=>{if(!sc.isConnected)return;const f=Math.min(1,(t-t0)/700);const v=from.map((a,p)=>Math.round(a+(to[p]-a)*f));sc.textContent=v[i]+' : '+v[1-i];if(f<1)requestAnimationFrame(step)};sc.classList.add('bump');requestAnimationFrame(step)}
     if(bingo)fxEl('banner','All 7 tiles! +50',2000)})}
-function bindWord(){app.querySelectorAll('.cell').forEach(e=>e.onclick=()=>cellTap(+e.dataset.c));app.querySelectorAll('.rt').forEach(e=>dragTile(e,+e.dataset.r))}
+function bindWord(){app.querySelectorAll('.cell').forEach(e=>e.onclick=()=>cellTap(+e.dataset.c));app.querySelectorAll('.rt').forEach(e=>dragTile(e,+e.dataset.r));app.querySelectorAll('.cell.pend').forEach(e=>dragPlaced(e,+e.dataset.c))}
 
 /* ---------- Durak: rules ---------- */
 const RK='6789TJQKA',SU='SHDC',SYM={S:'♠\uFE0E',H:'♥\uFE0E',D:'♦\uFE0E',C:'♣\uFE0E'},ORD=c=>RK.indexOf(c[0]);
@@ -171363,6 +171391,11 @@ function resolveBout(picker){
   S.att=picker===null?def:1-picker;
   dRefill([att,def]);
   if(!S.deck.length&&S.hands.some(h=>!h.length)){const l=S.hands[0].length?0:S.hands[1].length?1:-1;endRound(l)}}
+const canAdd=()=>S.cheat?S.hands[S.att].length>0&&roomFor():roomFor()&&S.hands[S.att].some(c=>tableCards().some(x=>x.c[0]===c[0]));
+const nothingToAdd=()=>S.phase==='dplay'&&!S.cheat&&!S.wait&&S.table.length>0&&(S.take||!unbeaten().length)&&!canAdd();
+let autoKey='';
+function durakAuto(){if(role!=='host'||!nothingToAdd())return;const key=S.mid+':'+S.ev.n;if(autoKey===key)return;autoKey=key;
+  setTimeout(()=>{if(!S||S.game!=='durak'||!nothingToAdd()||S.mid+':'+S.ev.n!==key)return;if(!conn){autoKey='';return}durakAct(S.att,{a:'ddone',k:tableCards().length})},1400)}
 function durakAct(p,m){
   if(S.phase!=='dplay')return;
   const att=S.att,def=1-att,hand=S.hands[p];
@@ -171391,8 +171424,9 @@ function durakAct(p,m){
 
 /* ---------- Durak: screen ---------- */
 let D={mid:'',sel:null,call:null,arm:false},dSeen='';
-const face=(c,cls='',attr='',style='')=>{const s=c[1],r=c[0],court={J:'♝',Q:'♛',K:'♚'}[r];
-  return`<div class="pc ${s==='H'||s==='D'?'red':''} ${court?'court':''} ${r==='A'?'ace':''} ${cls}" data-id="${c}" ${attr} style="${style}"><span class="cn">${rankName(c)}<i>${SYM[s]}</i></span><span class="mid_">${court?court+'\uFE0E':SYM[s]}</span><span class="cn low">${rankName(c)}<i>${SYM[s]}</i></span></div>`};
+const face=(c,cls='',attr='',style='')=>{const s=c[1],r=c[0],court='JQK'.includes(r);
+  const centre=court?`<span class="mid_"><b>${r}</b><i>${SYM[s]}</i></span>`:`<span class="mid_">${SYM[s]}</span>`;
+  return`<div class="pc ${s==='H'||s==='D'?'red':''} ${court?'court':''} ${r==='A'?'ace':''} ${cls}" data-id="${c}" ${attr} style="${style}"><span class="cn">${rankName(c)}<i>${SYM[s]}</i></span>${centre}<span class="cn low">${rankName(c)}<i>${SYM[s]}</i></span></div>`};
 const back=(id,style='')=>`<div class="pc back" data-id="${id}" style="${style}"></div>`;
 const word_=n=>`<div class="letters_">${[...'DURAK'].map((l,k)=>`<b class="${k<n?'on':''}">${l}</b>`).join('')}</div>`;
 function legal(i,c){if(i===S.att)return!S.wait&&roomFor()&&(!S.table.length||tableCards().some(x=>x.c[0]===c[0]));
@@ -171421,10 +171455,11 @@ function durakView(){
       return`<div class="fan" style="--step:${ov}px">${r.map((c,k)=>f(c,k-(m-1)/2)).join('')}</div>`}).join('')};
   const n=S.hands[o].length,opp=`<div class="fan opp" style="--step:${n>1?Math.min(26,200/(n-1)):0}px">${S.hands[o].map((_,k)=>back('o'+k,`rotate:${(k-(n-1)/2)*-3}deg`)).join('')}</div>`;
   const status=S.wait?(iAtt?esc(S.players[o].name)+' is checking your cards…':'Check the cards, then pick up')
+    :nothingToAdd()?(S.take?(iAtt?'Nothing to add':'You are picking up…'):'No cards to add')
     :S.take?(iAtt?'Add more cards, or finish':'You are picking up…')
     :!S.table.length?(iAtt?'Your attack':esc(S.players[o].name)+' attacks')
     :unbeaten().length?(iAtt?esc(S.players[o].name)+' is defending':'Beat it or take it'):(iAtt?'Add a card or finish':esc(S.players[o].name)+' may add more');
-  let h=`<div class="dk"><div class="seat"><span class="av">${S.players[o].av}</span><span>${esc(S.players[o].name)}${S.att===o?' ⚔\uFE0E':' 🛡\uFE0E'}</span>${word_(S.letters[o])}</div>${opp}`;
+  let h=`<div class="dk"><div class="seat${acting(o)?' active':''}"><span class="av">${S.players[o].av}</span><span>${esc(S.players[o].name)}${S.att===o?' ⚔\uFE0E':' 🛡\uFE0E'}</span>${word_(S.letters[o])}</div>${opp}`;
   h+=`<div class="felt" id="felt"><div class="piles"><div class="deck" id="deck">${S.deck.length?face(S.trumpCard,'trump','',''):`<span class="tsym ${'HD'.includes(S.trump)?'red':''}">${SYM[S.trump]}</span>`}${S.deck.length>1?'<div class="pc back stack"></div>':''}<em>${S.deck.length} · Trump <span class="${'HD'.includes(S.trump)?'red':''}">${SYM[S.trump]}</span></em></div><div class="disc" id="disc">${Array.from({length:Math.min(5,Math.ceil(S.gone/4))},(_,k)=>`<div class="pc back" style="rotate:${[-14,9,-4,17,-9][k]}deg"></div>`).join('')}</div></div>`;
   h+=`<div class="pairs">${S.table.map((t,k)=>{const c=(x,cls)=>face(x.c,cls+(D.call===x.c?' accused':'')+(x.c[1]===S.trump?' tr':''),`data-t="${k}" data-by="${x.by}"`);
     return`<div class="pair" data-t="${k}">${c(t.a,'att')}${t.d?c(t.d,'def'):''}</div>`}).join('')}</div></div>`;
@@ -171432,25 +171467,26 @@ function durakView(){
   if(D.call)h+=btn('Call cheat on '+cardName(D.call),()=>{const c=D.call;D.call=null;doAct({a:'dcall',c})},'danger')+btn('Cancel',()=>{D.call=null;wredraw()},'alt');
   else{
     if(S.wait&&!iAtt)h+=btn('Pick up',()=>doAct({a:'dpickup'}),'pri');
-    else if(iAtt&&S.table.length&&!S.wait&&(S.take||!unbeaten().length))h+=btn(S.take?'Done adding':'Done',()=>doAct({a:'ddone',k:onT.length}),'pri');
+    else if(iAtt&&S.table.length&&!S.wait&&!nothingToAdd()&&(S.take||!unbeaten().length))h+=btn(S.take?'Done adding':'Done',()=>doAct({a:'ddone',k:onT.length}),'pri');
     else if(!iAtt&&!S.take&&unbeaten().length){if(D.sel&&canPass(i,D.sel))h+=btn('Pass it on',()=>{const c=D.sel;D.sel=null;doAct({a:'dplay',c,pass:true})},'gold');h+=btn('Take',()=>doAct({a:'dtake'}),'pri')}}
   h+=`</div><div class="hand">${fan(sorted_,(c,x)=>face(c,(D.sel===c?'sel ':'')+(S.hints&&legal(i,c)?'hint ':'')+(c[1]===S.trump?'tr':''),'',`rotate:${x*Math.min(4,30/hand.length)}deg;translate:0 ${D.sel===c?-22:Math.abs(x)*Math.abs(x)*.9}px`))}</div>`;
-  h+=`<div class="seat mine"><span class="av">${S.players[i].av}</span><span>You${iAtt?' ⚔\uFE0E':' 🛡\uFE0E'}</span>${word_(S.letters[i])}</div>`;
+  h+=`<div class="seat mine${acting(i)?' active':''}"><span class="av">${S.players[i].av}</span><span>You${iAtt?' ⚔\uFE0E':' 🛡\uFE0E'}</span>${word_(S.letters[i])}</div>`;
   h+=btn(D.arm?'Tap again to give up':'Give up round',()=>{if(D.arm)doAct({a:'dforfeit'});else{D.arm=true;wredraw()}},'giveup');
   return h+'</div>'}
 function bindDurak(){
-  app.querySelectorAll('.hand .pc').forEach(el=>el.onpointerdown=ev=>{if(ev.button)return;const c=el.dataset.id,x0=ev.clientX,y0=ev.clientY;let g=null;
-    const move=e=>{if(!g){if(Math.hypot(e.clientX-x0,e.clientY-y0)<9)return;g=el.cloneNode(true);g.classList.add('ghost');g.removeAttribute('style');g.removeAttribute('data-id');document.body.appendChild(g);el.style.opacity=.25;sfx.lift()}
-      g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';g.style.rotate=Math.max(-18,Math.min(18,(e.movementX||0)*2))+'deg'};
-    const up=e=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
-      if(!g){if(e.type!=='pointerup')return;if(D.sel===c)return playCard(c);D.sel=c;D.call=null;sfx.lift();return render()}
-      const at=e.type==='pointerup'&&document.elementFromPoint(e.clientX,e.clientY),pair=at&&at.closest('.pair'),felt=at&&at.closest('.felt');
-      if(felt){const r=g.getBoundingClientRect();dropFrom={c,r};g.remove();playCard(c,pair?+pair.dataset.t:null,!pair);if(el.isConnected)el.style.opacity=''}else{g.remove();el.style.opacity=''}};
-    addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+  app.querySelectorAll('.hand .pc').forEach(el=>{const c=el.dataset.id;dragger(el,{
+    tap:()=>{if(D.sel===c)return playCard(c);D.sel=c;D.call=null;sfx.lift();render()},
+    make:()=>{const g=el.cloneNode(true);g.classList.add('ghost');g.removeAttribute('style');g.removeAttribute('data-id');return g},
+    move:(g,e)=>{g.style.rotate=Math.max(-18,Math.min(18,(e.movementX||0)*2))+'deg'},
+    drop:(g,e)=>{const at=document.elementFromPoint(e.clientX,e.clientY),pair=at&&at.closest('.pair'),felt=at&&at.closest('.felt');
+      if(felt){dropFrom={c,r:g.getBoundingClientRect()};playCard(c,pair?+pair.dataset.t:null,!pair)}}})});
   app.querySelectorAll('.pairs .pc').forEach(el=>el.onclick=()=>{const c=el.dataset.id,i=myIdx(),k=+el.dataset.t;
-    if(D.sel){if(i!==S.att&&!S.table[k].d)return playCard(D.sel,k);if(i===S.att)return playCard(D.sel)}
-    if(!S.cheat||+el.dataset.by===i)return;D.call=D.call===c?null:c;sfx.tap();render()});
-  const f=app.querySelector('#felt');if(f)f.onclick=e=>{if(D.sel&&!e.target.closest('.pc'))playCard(D.sel,null,true)}}
+    if(D.sel){if(i!==S.att&&!S.table[k].d)return playCard(D.sel,k);D.sel=null;sfx.tap();return render()}
+    if(!S.cheat||+el.dataset.by===i)return;D.call=D.call===c?null:c;sfx.tap();render()});}
+
+let outside=null;
+document.addEventListener('pointerdown',e=>{outside=D.sel&&S&&S.phase==='dplay'&&!e.target.closest('.hand .pc,.pairs .pc,.dacts button')?[e.clientX,e.clientY]:null},true);
+document.addEventListener('pointerup',e=>{const o=outside;outside=null;if(o&&Math.hypot(e.clientX-o[0],e.clientY-o[1])<10)setTimeout(()=>{if(D.sel){D.sel=null;render()}},60)},true);
 
 /* ---------- Durak: animation and effects ---------- */
 let dropFrom=null;
@@ -171474,7 +171510,7 @@ function burst(x,y,n,col,dist){for(let k=0;k<n;k++){const a=Math.random()*6.28,d
 function shake(power){const e=app.querySelector('.dk');if(!e)return;e.animate(Array.from({length:8},(_,k)=>({transform:k===7?'none':`translate(${(Math.random()-.5)*power*(1-k/8)}px,${(Math.random()-.5)*power*(1-k/8)}px)`})),{duration:380})}
 function stamp(text,sub,cls,ms=1700){fxEl('stamp '+cls,`<strong>${text}</strong>${sub?`<span>${sub}</span>`:''}`,ms,`--ms:${ms}ms`)}
 function impact(c){const e=app.querySelector(`.pairs [data-id="${c}"]`);if(!e)return;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,tr=c[1]===S.trump;
-  tr?sfx.trump():sfx.slap();shake(tr?18:9);fxEl('ring'+(tr?' gold':''),'',600,`left:${x}px;top:${y}px`);burst(x,y,tr?26:12,tr?'#f4cf6a':'#e8e2cf',tr?90:55);
+  tr?sfx.trump():sfx.slap();shake(tr?18:9);fxEl('ring'+(tr?' gold':''),'',600,`left:${x}px;top:${y}px`);burst(x,y,tr?26:12,tr?'#f5dc5a':'#dedbd2',tr?90:55);
   if(tr)fxEl('flash gold','',450);if(navigator.vibrate)navigator.vibrate(tr?40:15)}
 function animateDurak(old){
   const ev=S.ev,id=S.mid+':'+ev.n,fresh__=dSeen!==id;dSeen=id;
@@ -171503,7 +171539,7 @@ function animateDurak(old){
   else if(ev.t==='done'){sfx.sweep();setTimeout(sfx.gold,250);stamp('BEATEN!','','green',1100)}
   else if(ev.t==='call'){sfx.alarm();fxEl('flash '+(ev.ok?'red':'blue'),'',700);
     setTimeout(()=>{sfx.boom();shake(30);stamp(ev.ok?'CAUGHT!':'HONEST!',(ev.ok?cardName(ev.c)+' was a cheat. ':cardName(ev.c)+' was fine. ')+(ev.picker===i?'You pick up':esc(S.players[ev.picker].name)+' picks up'),ev.ok?'red':'blue',2200);
-      burst(innerWidth/2,innerHeight*.4,50,ev.ok?'#ff5a5a':'#6fbbdc',190);setTimeout(sfx.sweep,500)},350)}}
+      burst(innerWidth/2,innerHeight*.4,50,ev.ok?'#e53e3e':'#48bb78',190);setTimeout(sfx.sweep,500)},350)}}
 function durakEnd(){
   const i=myIdx(),l=S.loser,series=S.series!=null;
   const title=series?(S.series===i?'You are the DURAK':esc(S.players[1-i].name)+' is the DURAK'):l<0?'Draw':l===i?'You lost the round':'You win the round';
@@ -171595,12 +171631,18 @@ function onState(){
     else if((S.phase==='pick'||S.phase==='board')&&S.picker===i)sfx.turn();
     else if(S.phase==='end'){const s=score_();if(s[i]>=s[1-i]){confetti();sfx.win()}else sfx.lose()}}
   const n=S.players.length;if(n>joined&&S.phase==='lobby')sfx.join();joined=n;
-  render();if(S.game==='word')wordFx();if(S.game==='durak'&&S.phase==='end')durakEndFx()}
+  render();if(S.game==='word')wordFx();if(S.game==='durak'){if(S.phase==='end')durakEndFx();else durakAuto()}}
 let joined=1;
 const myIdx=()=>role==='host'?0:1;
 const score_=()=>score();
 const pl=p=>`<div class="pl"><div class="av">${p?p.av:'–'}</div><div class="nm">${p?esc(p.name):'waiting…'}</div></div>`;
-const head=()=>{const s=score_(),i=myIdx();return`<div class="top">${pl(S.players[i])}<div class="score">${s[i]} : ${s[1-i]}</div>${pl(S.players[1-i])}</div>`};
+/* who has to act right now */
+function acting(p){if(!S)return false;switch(S.phase){
+  case'wplay':return S.turn===p;case'pick':case'board':case'ddwager':return S.picker===p;case'answer':return S.who===p;
+  case'question':case'final':return S.ans[p]===null;case'clue':return true;case'fwager':return S.wager[p]===null;case'roundEnd':return !S.ready[p];
+  case'dplay':return p===(S.wait||(!S.take&&unbeaten().length)?1-S.att:S.att);default:return false}}
+const seat=p=>acting(p)?pl(S.players[p]).replace('class="pl"','class="pl active"'):pl(S.players[p]);
+const head=()=>{const s=score_(),i=myIdx();return`<div class="top">${seat(i)}<div class="score">${s[i]} : ${s[1-i]}</div>${seat(1-i)}</div>`};
 const dots=a=>`<div class="dots">${[0,1,2].map(k=>`<span class="dot ${a[k]===true?'y':a[k]===false?'n':''}"></span>`).join('')}</div>`;
 function board(){const i=myIdx();return'<div class="card">'+Array.from({length:ROUNDS},(_,r)=>{const c=S.played[r],m=p=>r<S.round?S.marks[p].slice(r*3,r*3+3):[];
   return`<div class="row">${dots(m(i))}<div class="mid">${c?CATS[c][1]:'Round '+(r+1)}</div>${dots(m(1-i))}</div>`}).join('')+'</div>'}
@@ -171622,6 +171664,7 @@ function btn(label,fn,cls='',dis=false,style=''){const id='b'+rid(6);queueMicrot
 const seg=(title,opts,cur,set,dis)=>`<h3>${title}</h3><div class="seg">${opts.map(([v,l])=>btn(l,()=>{sfx.tap();set(v)},v===cur?'on':'',dis)).join('')}</div>`;
 
 function render(){
+  if(dragging){redrawLater=true;return}
   const i=myIdx();let h='';
   const q=$('#quit');q.hidden=!role||!S||S.phase==='lobby';
   if(!role){
