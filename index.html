@@ -171104,7 +171104,7 @@ function endMatch(){S.phase='end';S.ready=[false,false];const [a,b]=score(),ids=
   merge([{id:S.mid,g:S.game||'duel',t:Date.now(),p:ids,w:S.forfeit!=null?ids[1-S.forfeit]:a>b?ids[0]:b>a?ids[1]:'draw',s:[a,b]}])}
 const score=()=>S.game==='board'||S.game==='word'||S.game==='durak'?S.pts.slice():S.marks.map(m=>m.filter(Boolean).length);
 const fresh=starter=>S.game==='durak'?newDurak():S.game==='word'?newWord(starter,S.wrules||'classic',S.wkind||'standard'):S.game==='board'?newBoard(starter,S.rows||5):Object.assign(newMatch(starter),{game:'duel'});
-const keep=()=>({players:S.players,handOnly:S.handOnly,seq:S.seq,game:S.game,rows:S.rows,step:S.step,wrules:S.wrules,wkind:S.wkind,drules:S.drules,cheat:S.cheat,hints:S.hints});
+const keep=()=>({solo:S.solo,level:S.level,players:S.players,handOnly:S.handOnly,seq:S.seq,game:S.game,rows:S.rows||5,step:S.step,wrules:S.wrules,wkind:S.wkind,drules:S.drules,cheat:S.cheat,hints:S.hints});
 function act(p,m){if(!S||(m.mid&&m.mid!==S.mid))return;
   if(m.a==='pick'&&S.phase==='pick'&&p===S.picker&&S.offers.includes(m.cat)){S.cat=m.cat;S.played.push(m.cat);S.qs=draw(m.cat,S.handOnly);S.qi=0;intro('question')}
   else if(m.a==='answer'&&S.phase==='question'&&m.k===S.round+'.'+S.qi&&S.ans[p]===null&&[-1,0,1,2,3].includes(m.i)){S.ans[p]=m.i;S.at=S.at||[0,0];S.at[p]=Math.max(0,deadline-Date.now());if(S.ans.every(x=>x!==null))finishQuestion();else push()}
@@ -171612,9 +171612,111 @@ function dial(){if(role!=='guest'||(conn&&conn.open)||!peer||peer.destroyed||!pe
     if(m.t==='full'){joinErr='This room already has two players.';quit();return}
     if(m.t==='state'){S=m.s;merge(m.h);if(TIMED.includes(S.phase)){const k=S.mid+':'+S.step;if(k!==qkey){qkey=k;deadline=Date.now()+m.left;(S.phase==='intro'?[]:S.game==='board'?[S.clue]:S.qs).forEach(x=>seen.add(hash(x.q)));saveSeen()}}onState()}});
   c.on('close',()=>{if(c===conn)lost()})}
-setInterval(()=>{if(!conn)return;send({t:'ping'});if(Date.now()-lastSeen>9000){const c=conn;conn=null;try{c.close()}catch(e){}lost()}},2000);
+setInterval(()=>{if(!conn||conn.fake)return;send({t:'ping'});if(Date.now()-lastSeen>9000){const c=conn;conn=null;try{c.close()}catch(e){}lost()}},2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();lastSeen=Date.now();if(peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()}});
 function quit(){clearTimeout(hostTimer);clearTimeout(buzzTimer);qkey='';joined=1;lastScore='';const p=peer;role=null;conn=null;peer=null;S=null;online=false;banner('');p&&p.destroy();render(true)}
+
+/* ---------- computer opponent: this phone hosts, the bot is player two ---------- */
+const BOT_CONN={fake:true,open:true,send(){},close(){}};
+function solo(saved){
+  role='host';room='';awake();conn=BOT_CONN;
+  S=saved||{phase:'lobby',solo:true,level:LS.get('level','medium'),players:[null,{pid:'bot',name:'Computer',av:'🤖'}],handOnly:false};
+  S.players[0]={pid:me.pid,name:me.name,av:me.av};
+  if(saved&&TIMED.includes(S.phase))S.pausedLeft=S.dur;
+  render(true);if(saved){resume();push()}}
+const byLevel=(e,m,h)=>S.level==='easy'?e:S.level==='hard'?h:m,between=(a,b)=>a+Math.random()*(b-a),pickOne=a=>a[rnd(a.length)];
+let TRIE=null;
+function trie(){if(TRIE)return TRIE;TRIE={};for(const w of dict()){let n=TRIE;for(const c of w.toUpperCase())n=n[c]||(n[c]={});n.$=1}return TRIE}
+/* every legal word the rack can lay, found by walking the word tree along each row and column */
+function wordMoves(rack){
+  const root=trie(),B=S.board,out=[],empty=B.every(x=>!x),until=Date.now()+2500;
+  const anchor=c=>empty?c===MID:!B[c]&&[[-N,c>=N],[N,c<N*(N-1)],[-1,c%N>0],[1,c%N<N-1]].some(([d,ok])=>ok&&B[c+d]);
+  const cross=new Map();
+  const fits=(c,l,d)=>{const o=d===1?N:1,key=c+l+o;let v=cross.get(key);if(v!==undefined)return v;
+    let a='',z='';for(let j=c-o;j>=0&&(o===N||(j/N|0)===(c/N|0))&&B[j];j-=o)a=B[j].l+a;for(let j=c+o;j<N*N&&(o===N||(j/N|0)===(c/N|0))&&B[j];j+=o)z+=B[j].l;
+    v=!(a||z)||dict().has((a+l+z).toLowerCase());cross.set(key,v);return v};
+  const used=rack.map(()=>false),starts=[];for(const d of [1,N])for(let s=0;s<N*N;s++){const prev=d===1?(s%N?s-1:-1):s-N;if(prev<0||!B[prev])starts.push([s,d])}
+  for(const [s,d] of shuffle(starts)){if(Date.now()>until&&out.length)break;
+    let reach=false,free=0;for(let j=s;j<N*N&&(d===N||(j/N|0)===(s/N|0))&&free<rack.length;j+=d){if(anchor(j))reach=true;if(!B[j])free++}
+    if(!reach)continue;
+    const tiles=[];
+    const walk=(c,node,touch,len)=>{
+      if(node.$&&tiles.length&&touch&&len>1&&!(c>=0&&B[c]))out.push(tiles.map(t=>({...t})));
+      if(c<0)return;
+      const next=d===1?(c%N<N-1?c+1:-1):(c+N<N*N?c+N:-1);
+      if(B[c]){const n=node[B[c].l];if(n)walk(next,n,true,len+1);return}
+      const tried=new Set();
+      for(let r=0;r<rack.length;r++){if(used[r]||tried.has(rack[r]))continue;tried.add(rack[r]);
+        for(const l of rack[r]==='?'?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':rack[r]){const n=node[l];if(!n||!fits(c,l,d))continue;
+          used[r]=true;tiles.push({i:c,r,l,b:rack[r]==='?'});walk(next,n,touch||anchor(c),len+1);tiles.pop();used[r]=false}}};
+    walk(s,root,false,0)}
+  return out}
+function botWord(){
+  const rack=S.racks[1],cards=S.cards[1];
+  const scored=wordMoves(rack).map(tiles=>({tiles,e:evaluate(S,tiles)})).filter(m=>!m.e.err).sort((a,b)=>b.e.score-a.e.score);
+  const exchangeAll=()=>({a:'wexchange',idx:rack.map((l,r)=>r).filter(r=>rack[r]!=='?'&&rack[r]!=='S').slice(0,5)});
+  if(!scored.length){if(cards.includes('swap')&&S.bag.length>=5)return{a:'wcard',k:'swap',idx:exchangeAll().idx.slice(0,S.bag.length)};
+    const x=exchangeAll();return S.bag.length>=7&&x.idx.length?x:{a:'wpass'}}
+  if(cards.includes('raid')&&S.racks[0].length&&Math.random()<byLevel(.1,.2,.35))return{a:'wcard',k:'raid',idx:[Math.max(0,rack.indexOf('Q'),rack.indexOf('V'))]};
+  const top=scored[0].e.score,[lo,hi]=byLevel([0,.4],[.45,.75],[1,1]);
+  let pool=scored.filter(m=>m.e.score>=top*lo&&m.e.score<=top*hi);if(!pool.length)pool=[scored[Math.min(scored.length-1,byLevel(scored.length*.6|0,2,0))]];
+  const m=S.level==='hard'?scored[0]:pickOne(pool.slice(0,60));
+  const arm=[];if(cards.includes('double')&&m.e.score>=byLevel(8,18,24))arm.push('double');if(cards.includes('again'))arm.push('again');
+  return{a:'wplay',tiles:m.tiles,arm}}
+/* Durak: the bot only looks at its own hand and what lies on the table */
+const noticed=new Map();
+function botDurak(){
+  const hand=S.hands[1],att=S.att===1,un=unbeaten(),tr=S.trump;
+  const value=c=>ORD(c)+(c[1]===tr?20:0),low=l=>l.slice().sort((a,b)=>value(a)-value(b));
+  if(S.cheat){for(const x of tableCards()){if(x.by!==0||!x.bad)continue;const key=S.mid+x.c+S.ev.n;
+      if(!noticed.has(x.c+S.mid+S.gone+S.table.length))noticed.set(x.c+S.mid+S.gone+S.table.length,Math.random()<byLevel(.25,.5,.75));
+      if(noticed.get(x.c+S.mid+S.gone+S.table.length))return{a:'dcall',c:x.c}}}
+  const sneak=Math.random()<byLevel(0,.08,.16);
+  if(att){
+    if(S.wait)return null;
+    if(!S.table.length){const l=low(hand);if(S.level==='easy')return{a:'dplay',c:pickOne(hand)};
+      const pair=l.find(c=>c[1]!==tr&&l.some(x=>x!==c&&x[0]===c[0]));return{a:'dplay',c:S.level==='hard'&&pair?pair:l[0]}}
+    const match=low(hand.filter(c=>tableCards().some(x=>x.c[0]===c[0]))).filter(c=>S.level==='easy'||!S.deck.length||c[1]!==tr);
+    if(roomFor()&&match.length&&Math.random()<byLevel(.5,.85,1))return{a:'dplay',c:match[0]};
+    if(S.cheat&&sneak&&roomFor()){const bad=low(hand).find(c=>c[1]!==tr&&!tableCards().some(x=>x.c[0]===c[0]));if(bad)return{a:'dplay',c:bad}}
+    return S.take||!un.length?{a:'ddone',k:tableCards().length}:null}
+  if(S.wait)return{a:'dpickup'};
+  if(S.take||!un.length)return null;
+  const pass=low(hand).find(c=>canPass(1,c)&&(S.level==='easy'||c[1]!==tr||!S.deck.length));
+  if(pass&&Math.random()<byLevel(.4,.8,1))return{a:'dplay',c:pass,pass:true};
+  const target=un[0],can=low(hand.filter(c=>beats(c,S.table[target].a.c,tr)));
+  const dear=S.level==='hard'&&can.length&&S.deck.length>8&&can[0][1]===tr&&ORD(can[0])>=6&&un.length+S.table.length<3;
+  if(can.length&&!dear)return{a:'dplay',c:S.level==='easy'?pickOne(can):can[0],target};
+  if(S.cheat&&sneak&&hand.length)return{a:'dplay',c:low(hand)[0],target};
+  return{a:'dtake'}}
+/* what the bot would do now, with how long it "thinks" first */
+function botPlan(){
+  const p=S.phase,quizRight=()=>Math.random()<byLevel(.4,.62,.85);
+  const answer=(k,q,d)=>({key:p+k,d,f:()=>({a:'answer',k:p==='question'?k:S.step,i:quizRight()?q.c:pickOne([0,1,2,3].filter(n=>n!==q.c))})});
+  const once=(f,d=900,key=p)=>({key,d,f});
+  if(p==='end'&&!S.ready[1])return once(()=>({a:'rematch'}),600);
+  if(p==='roundEnd'&&!S.ready[1])return once(()=>({a:'next'}),800);
+  if(p==='pick'&&S.picker===1)return once(()=>({a:'pick',cat:pickOne(S.offers)}),1600,p+S.round);
+  if(p==='question'&&S.ans[1]===null)return answer(S.round+'.'+S.qi,S.qs[S.qi],between(...byLevel([5000,12000],[3500,9000],[2000,6000])));
+  if(p==='board'&&S.picker===1)return once(()=>{const free=[];for(let c=0;c<5;c++)for(let r=0;r<S.rows;r++)if(!S.used.includes(c+'.'+r))free.push({c,r});return{a:'tile',...pickOne(free)}},1800,p+S.used.length);
+  if(p==='ddwager'&&S.picker===1)return once(()=>({a:'wager',v:Math.round(Math.max(1000,S.pts[1])*byLevel(.3,.5,.7)/100)*100}),2000);
+  if(p==='fwager'&&S.wager[1]===null)return once(()=>({a:'wager',v:Math.round(Math.max(0,S.pts[1])*byLevel(.3,.5,.6))}),2200);
+  if(p==='clue'&&!S.locked[1]&&S.buzz[1]===null){const knows=quizRight()||Math.random()<.1,ms=between(...byLevel([2500,6000],[1500,4200],[700,2600]));
+    return knows?{key:p+S.step,d:S.lock+ms-(S.dur-(deadline-Date.now())),f:()=>({a:'buzz',k:S.step,ms})}:null}
+  if(p==='answer'&&S.who===1)return answer(S.step,S.clue,2600);
+  if(p==='final'&&S.ans[1]===null)return answer(S.step,S.clue,between(3000,8000));
+  if(p==='wplay'&&S.turn===1)return once(()=>({...botWord(),n:S.moves}),between(1400,2600),p+S.mid+S.moves+S.racks[1].join(''));
+  if(p==='dplay')return once(botDurak,between(...byLevel([1300,2400],[1100,2000],[900,1600])),p+S.mid+S.ev.n);
+  return null}
+let plan=null;
+setInterval(()=>{
+  if(!S||!S.solo||role!=='host'||dragging){plan=null;return}
+  if(S.game==='word'&&!TRIE&&S.phase==='wplay')trie();
+  const next=botPlan(),key=next&&S.mid+':'+next.key;
+  if(!next){plan=null;return}
+  if(!plan||plan.key!==key){plan={key,at:Date.now()+next.d,f:next.f};return}
+  if(Date.now()<plan.at)return;
+  const m=plan.f();plan=null;if(m)act(1,{...m,mid:S.mid})},200);
 
 /* ---------- UI ---------- */
 let prev='';
@@ -171673,8 +171775,9 @@ function render(){
     if(joinErr)h+=`<p>${joinErr}</p>`;
     if(urlRoom)h+=btn('Join room '+esc(urlRoom),need(()=>join(urlRoom)),'pri');
     const sv=LS.get('save');
-    if(!urlRoom&&sv&&sv.S.phase!=='lobby'&&sv.S.phase!=='end'&&sv.S.players[1])h+=btn('Resume your match',need(()=>host(sv.room,sv.S)),'pri');
+    if(!urlRoom&&sv&&sv.S.phase!=='lobby'&&sv.S.phase!=='end'&&sv.S.players[1])h+=btn('Resume your match',need(()=>sv.S.solo?solo(sv.S):host(sv.room,sv.S)),'pri');
     h+=btn('Create a game',need(()=>host(LS.get('room')||rid(5).toUpperCase(),null)),urlRoom?'':'pri');
+    h+=btn('Play against the computer',need(()=>solo()));
     h+=`<h3>Or join with a code</h3><input id="rc" maxlength="5" placeholder="Room code" autocapitalize="characters" autocorrect="off">${btn('Join',need(()=>{const c=$('#rc').value.trim().toUpperCase();if(c.length===5)join(c)}))}
     <p class="dim">Questions include Open Trivia DB and OpenTriviaQA, CC BY-SA 4.0 (filtered, shuffled)</p>`;
   }else if(!S){h=`<h2>Connecting to room ${esc(room)}…</h2>`+btn('Cancel',quit,'alt')}
@@ -171683,6 +171786,7 @@ function render(){
     h=`<div class="top">${pl(S.players[i])}<div class="dim">vs</div>${pl(S.players[1-i])}</div>`;
     if(hostMe&&!S.players[1]){const url=location.origin+location.pathname+'?room='+room;const qr=qrcode(0,'M');qr.addData(url);qr.make();
       h+=`<p class="dim">Your partner scans this with the iPhone camera</p><div class="qr">${qr.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><p class="dim">or enters this code</p><div class="code">${room}</div>${btn('Share link',()=>navigator.share?navigator.share({url}).catch(()=>{}):navigator.clipboard?.writeText(url),'alt')}`}
+    if(S.solo)h+=seg('Computer',[['easy','Easy'],['medium','Medium'],['hard','Hard']],S.level||'medium',v=>{S.level=v;LS.set('level',v);push()});
     h+=seg('Game',[['duel','Quiz Duel'],['board','Money Board'],['word','Word Tiles'],['durak','Durak']],S.game||'duel',v=>{S.game=v;push()},!hostMe);
     if(S.game==='word'){h+=seg('Rules',[['classic','Classic'],['power','Power-ups']],S.wrules||'classic',v=>{S.wrules=v;push()},!hostMe)+seg('Board',[['standard','Standard'],['random','Random']],S.wkind||'standard',v=>{S.wkind=v;push()},!hostMe);
       h+=`<p class="dim">${S.wrules==='power'?'Classic rules plus power cards and ◆ squares that award them':'Standard rules. Only real words can be played, 50 extra for using all 7 tiles'}</p>`}
