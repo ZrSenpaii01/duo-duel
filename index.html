@@ -190,6 +190,7 @@ button.pri,.dk .dend button.pri{background:#0a0b0c;color:#e8d9a8;border:1px soli
 .table{display:grid;grid-template-columns:1fr 76px 1fr;align-items:center;gap:8px;padding:8px;background:#15181a;border:1px solid var(--line);border-radius:4px}.table .fr{width:76px}.pileinfo,.now{font-size:12px;color:var(--dim);text-align:center}.now b{display:block;font:600 24px "Grenze",serif}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tags span{font-size:11px;padding:3px 7px;border:1px solid #b99a4b80;color:#e8d9a8}
 .hlast{display:flex;flex-direction:column;align-items:center;gap:22px;padding:70px 0;text-align:center}.lastcards{display:flex;gap:8px;justify-content:center;scale:1.35;margin:30px 0}.lastcards .pc{position:static}
+.sreveal{text-align:center;padding-top:20px}.srow{margin:18px 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.srow .dice{justify-content:center;margin:10px 0}.srow b{display:block;min-height:30px;font:600 24px "Grenze",serif;color:#e8d9a8}.srow.pop .die{animation:spop .45s ease-out}@keyframes spop{0%{transform:scale(1.5) rotate(-20deg);filter:brightness(2.5)}100%{transform:none}}
 .evline{font-size:12px;margin-top:6px;padding:6px 8px;border-left:3px solid #e53e3e;background:var(--panel)}.info{font-size:12px;min-height:34px;text-align:center;color:var(--text);margin-bottom:4px}
 .powers{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pw{width:auto;flex:1;margin:0;padding:7px 4px;font-size:12px;background:#0a0b0c;color:#f7d94c;border:1px solid #f7d94c66;border-radius:2px}.pw.on{background:#f7d94c;color:#101213}.pw.used{opacity:.3;text-decoration:line-through}
 .sheet>div{max-height:80vh;overflow:auto}.colors.many{grid-template-columns:repeat(5,1fr);gap:5px}.colors.many button{padding:12px 2px;font-size:13px}.colors .colp{color:#c487ff}.colors button.gold{overflow-wrap:anywhere}
@@ -171800,15 +171801,21 @@ function sRank(d){const s=d.slice().sort((a,b)=>b-a),ones=d.filter(x=>x===1).len
   if(s[0]-s[1]===1&&s[1]-s[2]===1)return{score:2000+s[0],lids:2,name:'Straße '+s[2]+'-'+s[0]};
   return{score:1000+v,lids:1,name:''+v}}
 function newSchock(){const starter=rnd(2);
-  return{phase:'splay',game:'schocken',mid:rid(12),half:1,halves:[0,0],stock:13,lids:[0,0],starter,turn:starter,max:3,rolls:[0,0],dice:[[0,0,0],[0,0,0]],lock:[[0,0,0],[0,0,0]],last:null,loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
-const sReset=who=>{S.starter=S.turn=who;S.max=3;S.rolls=[0,0];S.dice=[[0,0,0],[0,0,0]];S.lock=[[0,0,0],[0,0,0]]};
-function sResolve(){
+  return{phase:'splay',game:'schocken',mid:rid(12),half:1,halves:[0,0],stock:13,lids:[0,0],starter,turn:starter,max:3,rolls:[0,0],dice:[[0,0,0],[0,0,0]],lock:[[0,0,0],[0,0,0]],hide:[[0,0,0],[0,0,0]],show:null,last:null,loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
+const sReset=who=>{S.starter=S.turn=who;S.max=3;S.rolls=[0,0];S.dice=[[0,0,0],[0,0,0]];S.lock=[[0,0,0],[0,0,0]];S.hide=[[0,0,0],[0,0,0]];S.show=null};
+const sSixes=(d,lock)=>[0,1,2].filter(k=>!lock[k]&&d[k]===6);
+const sTurned=(d,lock)=>{const six=sSixes(d,lock),n=d.slice();six.slice(0,-1).forEach(k=>n[k]=1);return n};
+/* both are done: whoever has two sixes under the cup decides after the reveal */
+function sFinish(){const hide=(S.hide||[[0,0,0],[0,0,0]]).map(h=>h.slice()),pend=[0,1].map(p=>hide[p].some(Boolean)&&sSixes(S.dice[p],S.lock[p]).length>=2);
+  if(!pend.some(Boolean))return sResolve(rid(8));
+  S.show={id:rid(8),first:S.starter,hide,dice:S.dice.map(d=>d.slice()),pend,turned:false};devent('show',{})}
+function sResolve(id,turned){
   const r=S.dice.map(sRank),win=r[0].score===r[1].score?S.starter:r[0].score>r[1].score?0:1,lose=1-win;
   let moved,from='stock';
   if(r[win].lids===13){moved=13-S.lids[lose];S.stock=0;S.lids=[0,0];S.lids[lose]=13}
   else if(S.stock){moved=Math.min(r[win].lids,S.stock);S.stock-=moved;S.lids[lose]+=moved}
   else{from='winner';moved=Math.min(r[win].lids,S.lids[win]);S.lids[win]-=moved;S.lids[lose]+=moved}
-  S.last={dice:S.dice.map(d=>d.slice()),names:r.map(x=>x.name),win,lose,moved,from};
+  S.last={id:turned?id+'t':id,turned:!!turned,first:S.starter,hide:(S.hide||[[0,0,0],[0,0,0]]).map(h=>h.slice()),dice:S.dice.map(d=>d.slice()),names:r.map(x=>x.name),win,lose,moved,from};
   if(S.lids[lose]>=13){S.halves[lose]++;
     if(S.halves[lose]>=2){S.loser=lose;S.pts=[S.halves[1],S.halves[0]];devent('over',{p:lose});endMatch();return}
     S.half++;S.stock=13;S.lids=[0,0];devent('half',{p:lose,moved})}
@@ -171817,17 +171824,23 @@ function sResolve(){
 function schockAct(p,m){
   if(S.phase!=='splay')return;
   if(m.a==='sforfeit'){S.loser=S.forfeit=p;S.pts=[p===1?1:0,p===0?1:0];endMatch();return push()}
+  if(S.show){
+    if(m.a!=='ssix'||!S.show.pend[p])return;
+    if(m.yes){S.dice[p]=sTurned(S.dice[p],S.lock[p]);S.show.dice[p]=S.dice[p].slice();S.show.turned=true}
+    S.show.pend[p]=false;
+    if(!S.show.pend.some(Boolean))sResolve(S.show.id,S.show.turned);else devent('show',{});
+    return push()}
   if(p!==S.turn)return;
   const d=S.dice[p],lock=S.lock[p];
   if(m.a==='sroll'){if(S.rolls[p]>=S.max)return;
     if(S.rolls[p])for(const k of (m.keep||[]))if(k>=0&&k<3)lock[k]=1;
     if(lock.every(Boolean))return;
     const rolled=[];for(let k=0;k<3;k++)if(!lock[k]){d[k]=d3();rolled.push(k)}
-    S.rolls[p]++;devent('roll',{p,rolled})}
+    S.rolls[p]++;S.hide=S.hide||[[0,0,0],[0,0,0]];if(S.rolls[p]>=S.max)for(const k of rolled)S.hide[p][k]=1;devent('roll',{p,rolled})}
   else if(m.a==='sturn'){const six=[0,1,2].filter(k=>!lock[k]&&d[k]===6);if(!S.rolls[p]||S.rolls[p]>=S.max||six.length<2)return;
     six.slice(0,six.length-1).forEach(k=>{d[k]=1;lock[k]=1});devent('turn6',{p})}
   else if(m.a==='sstand'){if(!S.rolls[p])return;
-    if(p===S.starter){S.max=S.rolls[p];S.turn=1-p;devent('stand',{p})}else sResolve()}
+    if(p===S.starter){S.max=S.rolls[p];S.turn=1-p;devent('stand',{p})}else sFinish()}
   else return;
   push()}
 
@@ -171838,12 +171851,12 @@ const lidPile=(n,id)=>`<div class="lids" id="${id}">${Array.from({length:n},(_,k
 function schockView(){
   const i=myIdx(),o=1-i,my=S.turn===i,key=S.mid+':'+S.turn+':'+S.rolls[S.turn];
   if(C.mid!==key)C={mid:key,keep:[],arm:false};
-  const d=S.dice,hid=S.rolls[o]>=3&&S.turn===i;
-  const row=p=>{const mine=p===i,shown=S.dice[p],rolled=S.rolls[p]>0;
+  if(sRevealing())return sRevealView();
+  const d=S.dice;
+  const row=p=>{const mine=p===i,shown=S.dice[p],rolled=S.rolls[p]>0,hide=S.hide?S.hide[p]:[0,0,0],covered=hide.some(Boolean);
     return`<div class="seat${mine?' mine':''}${acting(p)?' active':''}"><span class="av">${S.players[p].av}</span><span>${mine?'You':esc(S.players[p].name)}</span><span class="halves">${[0,1].map(k=>`<b class="${k<S.halves[p]?'on':''}">½</b>`).join('')}</span></div>
-    <div class="tray" id="tray${mine?'M':'O'}">${lidPile(S.lids[p],'lids'+(mine?'M':'O'))}<div class="dice">${[0,1,2].map(k=>{const secret=!mine&&S.rolls[p]>=3&&!S.lock[p][k];
-      return die(!rolled?0:secret?0:shown[k],(S.lock[p][k]?'locked ':'')+(mine&&C.keep.includes(k)?'keep':''),mine&&my&&rolled&&S.rolls[p]<S.max&&!S.lock[p][k]?`data-k="${k}"`:'disabled')}).join('')}</div>
-    <small>${rolled?(!mine&&S.rolls[p]>=3&&S.lock[p].some(x=>!x)?'Hidden under the cup':sRank(shown).name)+' · roll '+S.rolls[p]:'&nbsp;'}</small></div>`};
+    <div class="tray" id="tray${mine?'M':'O'}">${lidPile(S.lids[p],'lids'+(mine?'M':'O'))}<div class="dice">${[0,1,2].map(k=>die(!rolled||hide[k]?0:shown[k],(S.lock[p][k]?'locked ':'')+(mine&&C.keep.includes(k)?'keep':''),mine&&my&&rolled&&S.rolls[p]<S.max&&!S.lock[p][k]?`data-k="${k}"`:'disabled')).join('')}</div>
+    <small>${rolled?(covered?'Under the cup':sRank(shown).name)+' · roll '+S.rolls[p]:'&nbsp;'}</small></div>`};
   let h=`<div class="dk sk">${row(o)}<div class="felt mid"><div class="cup" id="cup"></div><div class="stockbox"><em>${S.half>2?'Final':'Half '+S.half}</em>${lidPile(S.stock,'stock')}</div></div>`;
   if(S.last&&!S.rolls[0]&&!S.rolls[1]){const L=S.last;h+=`<div class="result">${[o,i].map(p=>`<div class="${L.lose===p?'lost':'won'}"><span>${p===i?'You':esc(S.players[p].name)}</span><span class="mini">${L.dice[p].map(v=>die(v,'sm','disabled')).join('')}</span><b>${L.names[p]}</b></div>`).join('')}</div>`}
   h+=`<div class="status">${my?(S.rolls[i]?'Keep dice by tapping them':S.starter===i?'Your round: up to 3 rolls':'Your turn: up to '+S.max+' rolls'):esc(S.players[o].name)+' is rolling…'}</div>${row(i)}<div class="dacts">`;
@@ -171853,8 +171866,23 @@ function schockView(){
     if(r)h+=btn('Done',()=>doAct({a:'sstand'}),'pri')}
   h+=`</div>${btn(C.arm?'Tap again to give up':'Give up',()=>{if(C.arm)doAct({a:'sforfeit'});else{C.arm=true;wredraw()}},'giveup')}`;
   return h+'</div>'}
+let SR={id:'',step:0,done:''};
+function sRevealing(){if(S.game!=='schocken')return false;if(S.show)return S.phase==='splay';const L=S.last;return!!L&&!!L.id&&SR.done!==L.id&&S.forfeit==null&&(S.phase==='end'||S.phase==='splay'&&!S.rolls[0]&&!S.rolls[1])}
+function sRevealView(){const L=S.show||S.last,i=myIdx();
+  const go=(ms,f)=>{const id=SR.id;setTimeout(()=>{if(SR.id!==id||!S||S.game!=='schocken')return;f();render()},ms)};
+  if(SR.id!==L.id){
+    if(L.turned&&SR.id+'t'===L.id){SR.id=L.id;SR.step=2;go(2600,()=>{SR.done=SR.id})}
+    else{SR.id=L.id;SR.step=0;go(900,()=>{SR.step=1;sfx.clack()});go(2800,()=>{SR.step=2;sfx.clack()});go(5200,()=>{SR.done=SR.id})}}
+  const row=(p,n)=>{const open=SR.step>n;return`<div class="srow${open&&SR.step===n+1?' pop':''}"><span>${S.players[p].av} ${p===i?'You':esc(S.players[p].name)}</span><div class="dice">${L.dice[p].map((v,k)=>die(open||!L.hide[p][k]?v:0,'','disabled')).join('')}</div><b>${open?sRank(L.dice[p]).name:'&nbsp;'}</b></div>`};
+  let h=`<div class="dk sk sreveal"><h2>Reveal</h2>${row(L.first,0)}${row(1-L.first,1)}`;
+  if(S.show&&SR.step>=2){
+    if(S.show.pend[i]){const three=sSixes(S.dice[i],S.lock[i]).length===3;
+      h+=`<div class="dacts">${btn(three?'6 6 6 → 1 1':'6 6 → 1',()=>doAct({a:'ssix',yes:true}),'gold')}${btn('Keep '+sRank(S.dice[i]).name,()=>doAct({a:'ssix',yes:false}),'pri')}</div>`}
+    else h+=`<div class="status">${esc(S.players[1-i].name)} is deciding about the sixes…</div>`}
+  return h+'</div>'}
 function bindSchock(){app.querySelectorAll('.die[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,at=C.keep.indexOf(k);at>=0?C.keep.splice(at,1):C.keep.push(k);sfx.place();render()})}
 function animateSchock(){
+  if(sRevealing())return;
   const ev=S.ev,id=S.mid+':'+ev.n,fresh=dSeen!==id;dSeen=id;if(!fresh||still())return;const i=myIdx();
   if(ev.t==='roll'){const tray=app.querySelector(ev.p===i?'#trayM':'#trayO'),cup=app.querySelector('#cup');if(!tray)return;
     sfx.dice();if(navigator.vibrate)navigator.vibrate([20,40,20,40,30]);
@@ -172299,7 +172327,7 @@ function botSchock(){
   const now=sRank(d),more=r<S.max;
   if(more&&[0,1,2].filter(k=>!lock[k]&&d[k]===6).length>=2&&S.level!=='easy')return{a:'sturn'};
   if(!more)return{a:'sstand'};
-  const chase=S.starter===0?(S.rolls[0]<3?sRank(S.dice[0]).score:byLevel(1500,2000,4000)):byLevel(1500,2000,4000);
+  const chase=S.starter===0?(!(S.hide&&S.hide[0].some(Boolean))?sRank(S.dice[0]).score:byLevel(1500,2000,4000)):byLevel(1500,2000,4000);
   if(S.level==='easy'?Math.random()<.45:now.score>chase||(S.starter===0&&now.score===6000))return{a:'sstand'};
   const keep=[0,1,2].filter(k=>!lock[k]&&d[k]===1);
   if(!keep.length&&S.level==='hard'){const six=[0,1,2].find(k=>!lock[k]&&d[k]===6);if(six!==undefined&&lock.some(Boolean))keep.push(six)}
@@ -172398,7 +172426,8 @@ function botPlan(){
   if(p==='wplay'&&S.turn===1)return once(()=>({...botWord(),n:S.moves}),between(1400,2600),p+S.mid+S.moves+S.racks[1].join(''));
   if(p==='hsetup'&&!S.done[1])return once(botShit,900,p+S.ev.n);
   if(p==='hplay'&&S.turn===1)return once(botShit,between(1100,2000),p+S.mid+S.ev.n);
-  if(p==='splay'&&S.turn===1)return once(botSchock,S.rolls[1]?between(1500,2200):S.last&&!S.rolls[0]?3200:1100,p+S.mid+S.ev.n);
+  if(p==='splay'&&S.show)return S.show.pend[1]?once(()=>({a:'ssix',yes:sRank(sTurned(S.dice[1],S.lock[1])).score>sRank(S.dice[1]).score}),6500,p+S.mid+'six'+S.show.id):null;
+  if(p==='splay'&&S.turn===1)return once(botSchock,S.rolls[1]?between(1500,2200):S.last&&!S.rolls[0]?6500:1100,p+S.mid+S.ev.n);
   if(p==='fplay'&&(S.need?S.need.p===1:S.turn===1))return once(botFrantic,S.need?900:between(1100,1900),p+S.mid+S.ev.n+'.'+(S.need?S.need.id:0));
   if(p==='fround'&&!S.ready[1]&&S.ready[0])return once(()=>({a:'fnext'}),600,p+S.mid);
   if(p==='uplay'&&S.turn===1)return once(botUno,S.open===0?2600:between(1100,2000),p+S.mid+S.ev.n);
@@ -172429,7 +172458,7 @@ function onState(){
     else if((S.phase==='pick'||S.phase==='board')&&S.picker===i)sfx.turn();
     else if(S.phase==='end'){const s=score_();if(s[i]>=s[1-i]){confetti();sfx.win()}else sfx.lose()}}
   const n=S.players.length;if(n>joined&&S.phase==='lobby')sfx.join();joined=n;
-  render();if(S.game==='word')wordFx();if(S.game==='durak'){if(S.phase==='end')durakEndFx();else durakAuto()}if(['schocken','uno'].includes(S.game)&&S.phase==='end')endFx()}
+  render();if(S.game==='word')wordFx();if(S.game==='durak'){if(S.phase==='end')durakEndFx();else durakAuto()}if(S.game==='uno'&&S.phase==='end')endFx()}
 let joined=1;
 const myIdx=()=>role==='host'?0:1;
 const score_=()=>score();
@@ -172505,6 +172534,7 @@ function render(){
   else if(S.phase==='dplay'){h=durakView()}
   else if(S.game==='durak'&&S.phase==='end'){h=durakEnd()}
   else if(S.phase==='hsetup'||S.phase==='hplay'){h=shitView()}
+  else if(S.game==='schocken'&&S.phase==='end'){if(sRevealing())h=sRevealView();else{h=schockEnd();endFx()}}
   else if(S.game==='shithead'&&S.phase==='end'){
     if(hShown!==S.mid&&S.forfeit==null&&S.lastPlay){const mid=S.mid;if(hWait!==mid){hWait=mid;setTimeout(()=>{hShown=mid;render()},3200)}h=shitLast()}else{h=shitEnd();endFx()}}
   else if(S.phase==='splay'){h=schockView()}
