@@ -98,6 +98,46 @@ button{transition:transform .1s,background-color .2s,border-color .2s,opacity .2
 .acts{display:grid;grid-template-columns:2fr 1fr;gap:4px}.acts.four{grid-template-columns:repeat(4,1fr)}.acts.four button{padding:10px 2px;font-size:14px}
 .letters{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.letters button{margin:0;padding:10px 0}
 .pcard{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-left:3px solid var(--warn);background:var(--panel);padding:10px 14px}.pcard span{font-size:13px;color:var(--dim);font-weight:400}.pcard.on{background:#3a3418}
+.seg:has(>:nth-child(4)){flex-wrap:wrap}.seg:has(>:nth-child(4))>*{flex:1 0 46%}
+body.durak{background:radial-gradient(ellipse at 50% 38%,#1f7a4c 0,#115233 45%,#072a1b 100%) fixed;overflow-x:hidden}
+body.durak header{background:#04180f;border-color:#8a6d2f}
+.dk{--gold:#e8c15a;padding-top:6px}
+.seat{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:#f3ead2}.seat .av{font-size:22px}
+.letters_{margin-left:auto;display:flex;gap:3px}.letters_ b{width:20px;height:24px;display:grid;place-items:center;border:1px solid #e8c15a55;border-radius:3px;color:#e8c15a44;font-size:13px}
+.letters_ b.on{background:var(--gold);color:#241a02;box-shadow:0 0 8px #e8c15a99}
+.pc{position:relative;width:62px;height:90px;flex:none;border-radius:7px;background:linear-gradient(160deg,#fffdf6,#ece4d0);color:#17181a;box-shadow:0 2px 6px #0008;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;backface-visibility:visible}
+.pc.red{color:#c3222e}.pc .cn{position:absolute;left:5px;top:4px;font:700 17px/1 "Grenze",serif;text-align:center}.pc .cn i{display:block;font-style:normal;font-size:13px}
+.pc .cn.low{left:auto;top:auto;right:5px;bottom:4px;rotate:180deg}.pc .mid_{position:absolute;inset:0;display:grid;place-items:center;font-size:30px}
+.pc.court .mid_{inset:17px 13px;border:2px solid #c9a24a;border-radius:4px;background:#e8c15a2e;font-size:28px}.pc.ace .mid_{font-size:42px}
+.pc.tr:after{content:"";position:absolute;inset:2px;border:2px solid #e8c15a;border-radius:6px;pointer-events:none}
+.pc.back{background:repeating-linear-gradient(45deg,#0000 0 5px,#e8c15a40 5px 6px),repeating-linear-gradient(-45deg,#0000 0 5px,#e8c15a40 5px 6px),#7c1f28;border:3px solid #f3ead2}
+.fan{display:flex;justify-content:center}.fan>.pc{margin-left:calc(var(--step) - 62px)}.fan>.pc:first-child{margin-left:0}
+.opp{min-height:66px;margin:4px 0 8px}.opp>.pc{width:44px;height:64px;margin-left:calc(var(--step) - 44px)}.opp>.pc:first-child{margin-left:0}
+.felt{position:relative;min-height:262px;border:2px solid #e8c15a66;border-radius:22px;box-shadow:inset 0 0 40px #0006;padding:8px}
+.piles{display:flex;justify-content:space-between;height:66px;padding:0 6px}.deck,.disc{position:relative;width:96px;height:66px}
+.deck .pc,.disc .pc{position:absolute;width:44px;height:64px}.deck .trump{left:46px;rotate:90deg}.deck .trump .cn{font-size:13px}.deck .trump .mid_{font-size:18px}.deck .trump .cn.low{display:none}
+.deck .stack{left:6px;box-shadow:2px 2px 0 #f3ead2,4px 4px 0 #7c1f28,0 4px 10px #000a}.disc .pc{right:14px}
+.deck em{position:absolute;left:8px;bottom:-14px;font-style:normal;font-weight:700;font-size:13px;color:#f3ead2}.deck em{white-space:nowrap}.deck em span{font-size:17px}.deck em span.red{color:#ff6470}.tsym{position:absolute;left:14px;top:6px;font-size:44px;color:#111}.tsym.red{color:#ff6470}
+.pairs{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 14px;padding:14px 0 18px}
+.pair{position:relative;width:74px;height:108px}.pair .pc{position:absolute;left:0;top:0;cursor:pointer}.pair .def{left:14px;top:18px;rotate:10deg;z-index:1}
+.pc.accused{outline:3px solid #ff4d4d;box-shadow:0 0 18px #ff4d4d;animation:wob .5s infinite alternate}@keyframes wob{to{scale:1.07}}
+.status{text-align:center;font-weight:700;color:#f3ead2;min-height:22px;margin:8px 0 2px}
+.dacts{display:flex;gap:8px;min-height:52px}.dacts button{margin:0;flex:1}.dacts .pri{background:var(--gold);color:#241a02}.dacts .gold{border:1px solid var(--gold);color:var(--gold);background:#0004}.dacts .danger{background:#c3222e;color:#fff;flex:2}
+.hand{margin-top:14px;min-height:112px}.hand .pc{touch-action:none;cursor:grab;transition:box-shadow .2s}.hand .fan+.fan{margin-top:-30px;position:relative}
+.hand .pc.sel{box-shadow:0 0 0 3px #fff,0 12px 22px #000a;z-index:2}.hand .pc.hint{box-shadow:0 0 0 3px #7dffa0,0 0 14px #7dffa0}
+.hand .pc.sel.hint{box-shadow:0 0 0 3px #fff,0 0 18px #7dffa0}
+.seat.mine{margin-top:10px}.giveup{background:none;color:#f3ead288;font-size:13px}
+.pc.ghost{position:fixed;z-index:25;pointer-events:none;transform:translate(-50%,-60%) scale(1.15);box-shadow:0 16px 26px #000a}.pc.ghost.flying{transform:translate(-50%,-50%)}
+.opp .pc{box-shadow:0 2px 4px #0008}
+.fx.dust{width:7px;height:7px;border-radius:50%;animation:spark .9s cubic-bezier(.1,.8,.3,1) both}
+.fx.ring{width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid #fff;animation:ring .55s ease-out both}.fx.ring.gold{border-color:#f4cf6a;box-shadow:0 0 20px #f4cf6a}@keyframes ring{to{scale:5;opacity:0}}
+.fx.flash{inset:0;animation:flash .45s ease-out both}.fx.flash.gold{background:#f4cf6a55}.fx.flash.red{background:#ff2a2a99;animation-duration:.7s}.fx.flash.blue{background:#3aa0ff77;animation-duration:.7s}@keyframes flash{to{opacity:0}}
+.fx.stamp{left:0;right:0;top:36%;text-align:center;animation:stamp var(--ms) both}.fx.stamp strong{display:block;font:600 54px/1 "Grenze",serif;color:#fff;letter-spacing:1px;text-shadow:0 4px 0 #0009,0 0 26px var(--sc)}
+.fx.stamp span{display:inline-block;margin-top:8px;padding:6px 14px;background:#000c;border-radius:4px;color:#fff;font-weight:700}
+.fx.stamp.red{--sc:#ff2a2a}.fx.stamp.blue{--sc:#3aa0ff}.fx.stamp.gold{--sc:#f4cf6a}.fx.stamp.green{--sc:#48ff88}
+@keyframes stamp{0%{opacity:0;scale:3.2;rotate:-14deg}14%{opacity:1;scale:.92;rotate:-5deg}20%{scale:1.06}26%,82%{opacity:1;scale:1;rotate:-4deg}100%{opacity:0;scale:1.15;rotate:-4deg}}
+.fx.rain{top:-50px;color:#f3ead2;animation:fall 2.6s linear both}.fx.rain.red{color:#ff6470}
+.dend{text-align:center}.dend .seat{margin:10px 0;text-align:left}.dend .big{font-size:84px;margin-top:14px;animation:zoomin .7s cubic-bezier(.2,.9,.2,1.4) backwards}.dend h2{color:#f3ead2}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @keyframes fall{to{transform:translateY(110vh) rotate(500deg)}}
 </style></head><body><header><div><b>Duo Duel</b><button id="quit" hidden>Quit</button><button id="mute"></button></div></header><div id="app"></div><div id="banner"></div>
@@ -170978,6 +171018,8 @@ const unlock=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioCont
 document.addEventListener('pointerdown',unlock);
 function tone(f,{d=.18,t=0,type='sine',v=.12,to=0}={}){if(muted||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);
   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(out);o.start(s);o.stop(s+d+.02)}
+function noise(d,t,v,f,q){if(muted||!ac)return;const len=Math.ceil(ac.sampleRate*d),buf=ac.createBuffer(1,len,ac.sampleRate),a=buf.getChannelData(0);for(let k=0;k<len;k++)a[k]=(Math.random()*2-1)*Math.pow(1-k/len,2);
+  const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.value=v;s.connect(b).connect(g).connect(out);s.start(ac.currentTime+t)}
 const bell=(f,t,d=.35,v=.1)=>{tone(f,{t,d,v});tone(f*2.01,{t,d:d*.5,v:v*.25})};
 const sfx={
   score:p=>{const n=Math.min(8,2+(p/6|0));for(let k=0;k<n;k++)bell(523*Math.pow(2,[0,2,4,7,9,12,14,16][k]/12),.12+k*.075,.3,.09)},
@@ -170988,6 +171030,15 @@ const sfx={
   shuffle:()=>{for(let k=0;k<7;k++)tone(500+Math.random()*500,{t:k*.028,d:.035,v:.07,type:'triangle'})},
   lift:()=>tone(440,{d:.05,v:.06,to:700}),
   no:()=>tone(160,{d:.16,v:.12,type:'triangle',to:120}),
+  flick:()=>noise(.07,0,.22,2600,1.2),
+  riffle:()=>{for(let k=0;k<22;k++)noise(.035,k*.022+(k>11?.08:0),.16,1500+Math.random()*2500,2)},
+  slap:()=>{noise(.09,0,.5,1400,.8);tone(150,{d:.13,v:.3,to:60})},
+  trump:()=>{noise(.12,0,.6,1100,.7);tone(110,{d:.35,v:.4,to:40});bell(784,.04,.5,.1);bell(1175,.1,.6,.08)},
+  sweep:()=>{noise(.38,0,.22,900,.6);noise(.3,.12,.18,2200,.8)},
+  whoosh:()=>{noise(.32,0,.25,700,1);tone(300,{d:.3,v:.06,to:900})},
+  boom:()=>{tone(90,{d:.6,v:.45,to:30});noise(.2,0,.35,300,.6)},
+  gold:()=>[1047,1319,1568,2093].forEach((f,k)=>bell(f,k*.07,.5,.08)),
+  alarm:()=>{for(let k=0;k<3;k++)tone(520,{t:k*.11,d:.09,v:.16,type:'square',to:780})},
   place:()=>{tone(300,{d:.06,v:.14,type:'triangle',to:190});tone(900,{d:.03,v:.04})},
   reveal:()=>{tone(220,{d:.45,v:.07,type:'triangle',to:660});bell(880,.3,.6,.08);bell(1319,.38,.6,.05)},
   tap:()=>tone(620,{d:.07,v:.09,to:420}),
@@ -171044,9 +171095,9 @@ function afterReveal(){if(S.phase!=='reveal')return;
   push()}
 function endMatch(){S.phase='end';S.ready=[false,false];const [a,b]=score(),ids=S.players.map(p=>p.pid);
   merge([{id:S.mid,g:S.game||'duel',t:Date.now(),p:ids,w:S.forfeit!=null?ids[1-S.forfeit]:a>b?ids[0]:b>a?ids[1]:'draw',s:[a,b]}])}
-const score=()=>S.game==='board'||S.game==='word'?S.pts.slice():S.marks.map(m=>m.filter(Boolean).length);
-const fresh=starter=>S.game==='word'?newWord(starter,S.wrules||'classic',S.wkind||'standard'):S.game==='board'?newBoard(starter,S.rows||5):Object.assign(newMatch(starter),{game:'duel'});
-const keep=()=>({players:S.players,handOnly:S.handOnly,seq:S.seq,game:S.game,rows:S.rows,step:S.step,wrules:S.wrules,wkind:S.wkind});
+const score=()=>S.game==='board'||S.game==='word'||S.game==='durak'?S.pts.slice():S.marks.map(m=>m.filter(Boolean).length);
+const fresh=starter=>S.game==='durak'?newDurak():S.game==='word'?newWord(starter,S.wrules||'classic',S.wkind||'standard'):S.game==='board'?newBoard(starter,S.rows||5):Object.assign(newMatch(starter),{game:'duel'});
+const keep=()=>({players:S.players,handOnly:S.handOnly,seq:S.seq,game:S.game,rows:S.rows,step:S.step,wrules:S.wrules,wkind:S.wkind,drules:S.drules,cheat:S.cheat,hints:S.hints});
 function act(p,m){if(!S||(m.mid&&m.mid!==S.mid))return;
   if(m.a==='pick'&&S.phase==='pick'&&p===S.picker&&S.offers.includes(m.cat)){S.cat=m.cat;S.played.push(m.cat);S.qs=draw(m.cat,S.handOnly);S.qi=0;intro('question')}
   else if(m.a==='answer'&&S.phase==='question'&&m.k===S.round+'.'+S.qi&&S.ans[p]===null&&[-1,0,1,2,3].includes(m.i)){S.ans[p]=m.i;S.at=S.at||[0,0];S.at[p]=Math.max(0,deadline-Date.now());if(S.ans.every(x=>x!==null))finishQuestion();else push()}
@@ -171055,6 +171106,7 @@ function act(p,m){if(!S||(m.mid&&m.mid!==S.mid))return;
   else if(m.a==='lobby'&&S.phase==='end'){S=Object.assign({phase:'lobby'},keep());push()}
   else if(S.game==='board')boardAct(p,m)
   else if(S.game==='word')wordAct(p,m)
+  else if(S.game==='durak')durakAct(p,m)
 }
 function doAct(m){sfx.tap();m.mid=S.mid;if(role==='host')act(0,m);else send({t:'act',...m})}
 
@@ -171282,6 +171334,194 @@ function wordFx(){if(!S.log||(S.phase!=='wplay'&&S.phase!=='end'))return;const i
     if(bingo)fxEl('banner','All 7 tiles! +50',2000)})}
 function bindWord(){app.querySelectorAll('.cell').forEach(e=>e.onclick=()=>cellTap(+e.dataset.c));app.querySelectorAll('.rt').forEach(e=>dragTile(e,+e.dataset.r))}
 
+/* ---------- Durak: rules ---------- */
+const RK='6789TJQKA',SU='SHDC',SYM={S:'♠\uFE0E',H:'♥\uFE0E',D:'♦\uFE0E',C:'♣\uFE0E'},ORD=c=>RK.indexOf(c[0]);
+const rankName=c=>c[0]==='T'?'10':c[0],cardName=c=>rankName(c)+SYM[c[1]];
+const beats=(d,a,tr)=>d[1]===a[1]?ORD(d)>ORD(a):d[1]===tr;
+const tableCards=()=>S.table.flatMap(t=>t.d?[t.a,t.d]:[t.a]);
+const unbeaten=()=>S.table.map((t,i)=>t.d?-1:i).filter(i=>i>=0);
+const canPass=(p,c)=>S.drules==='passing'&&!S.take&&p!==S.att&&S.table.length>0&&S.table.every(t=>!t.d&&t.a.c[0]===c[0])&&S.hands[S.att].length>=S.table.length+1;
+const roomFor=()=>unbeaten().length<S.hands[1-S.att].length;
+
+function newDurak(){
+  const prev=S&&S.phase==='end'&&S.game==='durak'&&S.letters&&S.series==null?S:null;
+  const deck=shuffle([...SU].flatMap(s=>[...RK].map(r=>r+s))),hands=[deck.splice(0,6),deck.splice(0,6)],trump=deck[0][1];
+  let att;
+  if(prev)att=prev.loser>=0?1-prev.loser:prev.att;
+  else{const low=hands.map(h=>Math.min(99,...h.filter(c=>c[1]===trump).map(ORD)));att=low[0]===low[1]?rnd(2):low[0]<low[1]?0:1}
+  return{phase:'dplay',game:'durak',mid:rid(12),starter:att,att,deck,trump,trumpCard:deck[0],hands,table:[],take:false,wait:false,added:0,gone:0,
+    letters:prev?prev.letters.slice():[0,0],series:null,loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
+const devent=(t,o={})=>S.ev={n:S.ev.n+1,t,...o};
+function dRefill(order){for(const p of order)while(S.hands[p].length<6&&S.deck.length)S.hands[p].push(S.deck.pop())}
+function endRound(loser){S.loser=loser;S.phase='end';S.ready=[false,false];
+  if(loser>=0){S.letters[loser]++;if(S.letters[loser]>=5){S.series=loser;S.pts=[S.letters[1],S.letters[0]];endMatch()}}}
+/* picker: who takes the table (null = beaten, discard it) */
+function resolveBout(picker){
+  const cards=tableCards().map(x=>x.c),att=S.att,def=1-att;
+  if(picker===null)S.gone+=cards.length;else S.hands[picker].push(...cards);
+  S.table=[];S.take=S.wait=false;S.added=0;
+  S.att=picker===null?def:1-picker;
+  dRefill([att,def]);
+  if(!S.deck.length&&S.hands.some(h=>!h.length)){const l=S.hands[0].length?0:S.hands[1].length?1:-1;endRound(l)}}
+function durakAct(p,m){
+  if(S.phase!=='dplay')return;
+  const att=S.att,def=1-att,hand=S.hands[p];
+  if(m.a==='dforfeit'){devent('forfeit',{p});endRound(p);return push()}
+  if(m.a==='dplay'){
+    const at=hand.indexOf(m.c);if(at<0)return;
+    if(p===att){
+      if(S.wait||!roomFor())return;
+      const bad=S.table.length>0&&!tableCards().some(x=>x.c[0]===m.c[0]);if(bad&&!S.cheat)return;
+      S.table.push({a:{c:m.c,by:p,bad},d:null});if(S.take)S.added++;devent('attack',{p,c:m.c})}
+    else if(m.pass){
+      if(!canPass(p,m.c))return;S.table.push({a:{c:m.c,by:p,bad:false},d:null});S.att=p;devent('pass',{p,c:m.c})}
+    else{const t=S.table[m.target];if(S.take||!t||t.d)return;const bad=!beats(m.c,t.a.c,S.trump);if(bad&&!S.cheat)return;t.d={c:m.c,by:p,bad};devent('beat',{p,c:m.c})}
+    hand.splice(at,1)}
+  else if(m.a==='dtake'){if(p!==def||S.take||!unbeaten().length)return;S.take=true;devent('take',{p});if(!S.hands[att].length){devent('pickup',{p:def});resolveBout(def)}}
+  else if(m.a==='ddone'){
+    if(p!==att||S.wait||!S.table.length||m.k!==tableCards().length)return;
+    if(S.take){if(S.cheat&&S.added){S.wait=true;devent('wait',{p})}else{devent('pickup',{p:def});resolveBout(def)}}
+    else{if(unbeaten().length)return;devent('done',{p});resolveBout(null)}}
+  else if(m.a==='dpickup'){if(p!==def||!S.wait)return;devent('pickup',{p});resolveBout(def)}
+  else if(m.a==='dcall'){
+    if(!S.cheat)return;const x=tableCards().find(x=>x.c===m.c&&x.by!==p);if(!x)return;
+    const picker=x.bad?x.by:p;devent('call',{p,c:m.c,ok:x.bad,picker});resolveBout(picker)}
+  else return;
+  push()}
+
+/* ---------- Durak: screen ---------- */
+let D={mid:'',sel:null,call:null,arm:false},dSeen='';
+const face=(c,cls='',attr='',style='')=>{const s=c[1],r=c[0],court={J:'♝',Q:'♛',K:'♚'}[r];
+  return`<div class="pc ${s==='H'||s==='D'?'red':''} ${court?'court':''} ${r==='A'?'ace':''} ${cls}" data-id="${c}" ${attr} style="${style}"><span class="cn">${rankName(c)}<i>${SYM[s]}</i></span><span class="mid_">${court?court+'\uFE0E':SYM[s]}</span><span class="cn low">${rankName(c)}<i>${SYM[s]}</i></span></div>`};
+const back=(id,style='')=>`<div class="pc back" data-id="${id}" style="${style}"></div>`;
+const word_=n=>`<div class="letters_">${[...'DURAK'].map((l,k)=>`<b class="${k<n?'on':''}">${l}</b>`).join('')}</div>`;
+function legal(i,c){if(i===S.att)return!S.wait&&roomFor()&&(!S.table.length||tableCards().some(x=>x.c[0]===c[0]));
+  return!S.take&&(unbeaten().some(k=>beats(c,S.table[k].a.c,S.trump))||canPass(i,c))}
+function dNo(c){sfx.no();const e=app.querySelector(`.hand [data-id="${c}"]`);e&&e.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(0)'}],{duration:220})}
+/* target: table index the card was dropped on; open: dropped on empty felt */
+function playCard(c,target=null,open=false){
+  const i=myIdx();if(!S.hands[i].includes(c))return;
+  const send_=o=>{D.sel=null;doAct({a:'dplay',c,...o})};
+  if(i===S.att)return !S.wait&&roomFor()&&(S.cheat||legal(i,c))?send_({}):dNo(c);
+  if(S.take)return dNo(c);
+  const un=unbeaten(),can=un.filter(k=>beats(c,S.table[k].a.c,S.trump));
+  if(target!==null&&un.includes(target))return S.cheat||can.includes(target)?send_({target}):dNo(c);
+  if(open&&canPass(i,c))return send_({pass:true});
+  if(can.length)return send_({target:can.sort((a,b)=>ORD(S.table[b].a.c)-ORD(S.table[a].a.c))[0]});
+  if(canPass(i,c))return send_({pass:true});
+  return S.cheat&&un.length?send_({target:un[0]}):dNo(c)}
+function durakView(){
+  if(D.mid!==S.mid)D={mid:S.mid,sel:null,call:null,arm:false};
+  const i=myIdx(),o=1-i,iAtt=S.att===i,hand=S.hands[i],onT=tableCards();
+  if(D.sel&&!hand.includes(D.sel))D.sel=null;
+  if(D.call&&!onT.some(x=>x.c===D.call&&x.by===o))D.call=null;
+  const sorted_=hand.slice().sort((a,b)=>(a[1]===S.trump)-(b[1]===S.trump)||(a[1]===S.trump?0:SU.indexOf(a[1])-SU.indexOf(b[1]))||ORD(a)-ORD(b));
+  const fan=(list,f)=>{const n=list.length,rows=n>11?[list.slice(0,Math.ceil(n/2)),list.slice(Math.ceil(n/2))]:[list];
+    return rows.map(r=>{const m=r.length,ov=m>1?Math.max(6,Math.min(64,(Math.min(innerWidth,520)-80-62)/(m-1))):0;
+      return`<div class="fan" style="--step:${ov}px">${r.map((c,k)=>f(c,k-(m-1)/2)).join('')}</div>`}).join('')};
+  const n=S.hands[o].length,opp=`<div class="fan opp" style="--step:${n>1?Math.min(26,200/(n-1)):0}px">${S.hands[o].map((_,k)=>back('o'+k,`rotate:${(k-(n-1)/2)*-3}deg`)).join('')}</div>`;
+  const status=S.wait?(iAtt?esc(S.players[o].name)+' is checking your cards…':'Check the cards, then pick up')
+    :S.take?(iAtt?'Add more cards, or finish':'You are picking up…')
+    :!S.table.length?(iAtt?'Your attack':esc(S.players[o].name)+' attacks')
+    :unbeaten().length?(iAtt?esc(S.players[o].name)+' is defending':'Beat it or take it'):(iAtt?'Add a card or finish':esc(S.players[o].name)+' may add more');
+  let h=`<div class="dk"><div class="seat"><span class="av">${S.players[o].av}</span><span>${esc(S.players[o].name)}${S.att===o?' ⚔\uFE0E':' 🛡\uFE0E'}</span>${word_(S.letters[o])}</div>${opp}`;
+  h+=`<div class="felt" id="felt"><div class="piles"><div class="deck" id="deck">${S.deck.length?face(S.trumpCard,'trump','',''):`<span class="tsym ${'HD'.includes(S.trump)?'red':''}">${SYM[S.trump]}</span>`}${S.deck.length>1?'<div class="pc back stack"></div>':''}<em>${S.deck.length} · Trump <span class="${'HD'.includes(S.trump)?'red':''}">${SYM[S.trump]}</span></em></div><div class="disc" id="disc">${Array.from({length:Math.min(5,Math.ceil(S.gone/4))},(_,k)=>`<div class="pc back" style="rotate:${[-14,9,-4,17,-9][k]}deg"></div>`).join('')}</div></div>`;
+  h+=`<div class="pairs">${S.table.map((t,k)=>{const c=(x,cls)=>face(x.c,cls+(D.call===x.c?' accused':'')+(x.c[1]===S.trump?' tr':''),`data-t="${k}" data-by="${x.by}"`);
+    return`<div class="pair" data-t="${k}">${c(t.a,'att')}${t.d?c(t.d,'def'):''}</div>`}).join('')}</div></div>`;
+  h+=`<div class="status">${status}</div><div class="dacts">`;
+  if(D.call)h+=btn('Call cheat on '+cardName(D.call),()=>{const c=D.call;D.call=null;doAct({a:'dcall',c})},'danger')+btn('Cancel',()=>{D.call=null;wredraw()},'alt');
+  else{
+    if(S.wait&&!iAtt)h+=btn('Pick up',()=>doAct({a:'dpickup'}),'pri');
+    else if(iAtt&&S.table.length&&!S.wait&&(S.take||!unbeaten().length))h+=btn(S.take?'Done adding':'Done',()=>doAct({a:'ddone',k:onT.length}),'pri');
+    else if(!iAtt&&!S.take&&unbeaten().length){if(D.sel&&canPass(i,D.sel))h+=btn('Pass it on',()=>{const c=D.sel;D.sel=null;doAct({a:'dplay',c,pass:true})},'gold');h+=btn('Take',()=>doAct({a:'dtake'}),'pri')}}
+  h+=`</div><div class="hand">${fan(sorted_,(c,x)=>face(c,(D.sel===c?'sel ':'')+(S.hints&&legal(i,c)?'hint ':'')+(c[1]===S.trump?'tr':''),'',`rotate:${x*Math.min(4,30/hand.length)}deg;translate:0 ${D.sel===c?-22:Math.abs(x)*Math.abs(x)*.9}px`))}</div>`;
+  h+=`<div class="seat mine"><span class="av">${S.players[i].av}</span><span>You${iAtt?' ⚔\uFE0E':' 🛡\uFE0E'}</span>${word_(S.letters[i])}</div>`;
+  h+=btn(D.arm?'Tap again to give up':'Give up round',()=>{if(D.arm)doAct({a:'dforfeit'});else{D.arm=true;wredraw()}},'giveup');
+  return h+'</div>'}
+function bindDurak(){
+  app.querySelectorAll('.hand .pc').forEach(el=>el.onpointerdown=ev=>{if(ev.button)return;const c=el.dataset.id,x0=ev.clientX,y0=ev.clientY;let g=null;
+    const move=e=>{if(!g){if(Math.hypot(e.clientX-x0,e.clientY-y0)<9)return;g=el.cloneNode(true);g.classList.add('ghost');g.removeAttribute('style');g.removeAttribute('data-id');document.body.appendChild(g);el.style.opacity=.25;sfx.lift()}
+      g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';g.style.rotate=Math.max(-18,Math.min(18,(e.movementX||0)*2))+'deg'};
+    const up=e=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+      if(!g){if(e.type!=='pointerup')return;if(D.sel===c)return playCard(c);D.sel=c;D.call=null;sfx.lift();return render()}
+      const at=e.type==='pointerup'&&document.elementFromPoint(e.clientX,e.clientY),pair=at&&at.closest('.pair'),felt=at&&at.closest('.felt');
+      if(felt){const r=g.getBoundingClientRect();dropFrom={c,r};g.remove();playCard(c,pair?+pair.dataset.t:null,!pair);if(el.isConnected)el.style.opacity=''}else{g.remove();el.style.opacity=''}};
+    addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+  app.querySelectorAll('.pairs .pc').forEach(el=>el.onclick=()=>{const c=el.dataset.id,i=myIdx(),k=+el.dataset.t;
+    if(D.sel){if(i!==S.att&&!S.table[k].d)return playCard(D.sel,k);if(i===S.att)return playCard(D.sel)}
+    if(!S.cheat||+el.dataset.by===i)return;D.call=D.call===c?null:c;sfx.tap();render()});
+  const f=app.querySelector('#felt');if(f)f.onclick=e=>{if(D.sel&&!e.target.closest('.pc'))playCard(D.sel,null,true)}}
+
+/* ---------- Durak: animation and effects ---------- */
+let dropFrom=null;
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const snapshot=()=>{const m=new Map();app.querySelectorAll('.dk [data-id]').forEach(e=>m.set(e.dataset.id,{r:e.getBoundingClientRect(),el:e,hand:!!e.closest('.hand')}));return m};
+function fly(el,from,o={}){const to=el.getBoundingClientRect();if(!to.width)return 0;
+  const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2,sc=from.width/to.width,dur=o.dur||420,delay=o.delay||0;
+  if(Math.abs(dx)+Math.abs(dy)<3&&!o.flip)return 0;
+  const mid=o.slam?1.45:(sc+1)/2+.08;
+  el.animate([{transform:`translate(${dx}px,${dy}px) scale(${sc})${o.flip?' perspective(600px) rotateY(180deg)':''}`,zIndex:30},
+    {transform:`translate(${dx*.35}px,${dy*.35-(o.arc??46)}px) scale(${mid})${o.flip?' perspective(600px) rotateY(80deg)':''} rotate(${o.slam?-9:4}deg)`,zIndex:30,offset:.55},
+    {transform:'none',zIndex:30}],{duration:dur,delay,easing:o.slam?'cubic-bezier(.55,0,.85,.4)':'cubic-bezier(.25,.8,.3,1)',fill:'backwards'});
+  return dur+delay}
+function ghostTo(s,to,delay,dur){const g=s.el.cloneNode(true);g.classList.add('ghost','flying');g.removeAttribute('data-id');g.removeAttribute('style');
+  Object.assign(g.style,{left:s.r.left+s.r.width/2+'px',top:s.r.top+s.r.height/2+'px'});document.body.appendChild(g);
+  const dx=to.left+to.width/2-s.r.left-s.r.width/2,dy=to.top+to.height/2-s.r.top-s.r.height/2;
+  const a=g.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(calc(-50% + ${dx*.5}px),calc(-50% + ${dy*.5-60}px)) rotate(${Math.random()*80-40}deg) scale(1.15)`,offset:.45},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${Math.random()*200-100}deg) scale(.6)`,opacity:.4}],{duration:dur,delay,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'});
+  a.onfinish=()=>g.remove();setTimeout(()=>g.remove(),dur+delay+400)}
+function burst(x,y,n,col,dist){for(let k=0;k<n;k++){const a=Math.random()*6.28,d=dist*(.4+Math.random());fxEl('dust','',900,`left:${x}px;top:${y}px;background:${col};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d*.7}px`)}}
+function shake(power){const e=app.querySelector('.dk');if(!e)return;e.animate(Array.from({length:8},(_,k)=>({transform:k===7?'none':`translate(${(Math.random()-.5)*power*(1-k/8)}px,${(Math.random()-.5)*power*(1-k/8)}px)`})),{duration:380})}
+function stamp(text,sub,cls,ms=1700){fxEl('stamp '+cls,`<strong>${text}</strong>${sub?`<span>${sub}</span>`:''}`,ms,`--ms:${ms}ms`)}
+function impact(c){const e=app.querySelector(`.pairs [data-id="${c}"]`);if(!e)return;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,tr=c[1]===S.trump;
+  tr?sfx.trump():sfx.slap();shake(tr?18:9);fxEl('ring'+(tr?' gold':''),'',600,`left:${x}px;top:${y}px`);burst(x,y,tr?26:12,tr?'#f4cf6a':'#e8e2cf',tr?90:55);
+  if(tr)fxEl('flash gold','',450);if(navigator.vibrate)navigator.vibrate(tr?40:15)}
+function animateDurak(old){
+  const ev=S.ev,id=S.mid+':'+ev.n,fresh__=dSeen!==id;dSeen=id;
+  const deck=app.querySelector('#deck')?.getBoundingClientRect(),oppR=app.querySelector('.fan.opp')?.getBoundingClientRect(),i=myIdx();
+  if(still()){if(fresh__)ev.t==='call'?stamp(ev.ok?'CAUGHT!':'HONEST!','',ev.ok?'red':'blue'):0;return}
+  const now=snapshot(),dealing=fresh__&&ev.t==='deal'&&!old.size,slow=fresh__&&ev.t==='call';
+  const picker=ev.t==='call'?ev.picker:ev.t==='pickup'?ev.p:null;
+  let order=0,drew=false;
+  for(const[cid,n]of now){const was=old.get(cid);
+    if(n.el.closest('#deck'))continue;
+    if(was){fly(n.el,dropFrom?.c===cid?dropFrom.r:was.r,{dur:slow?950:was.hand&&!n.hand?330:360,delay:slow?650+order++*60:0,slam:was.hand&&!n.hand,arc:was.hand===n.hand&&n.hand?0:40});continue}
+    const onTable=!!n.el.closest('.pairs');
+    if(onTable){const from=dropFrom?.c===cid?dropFrom.r:oppR;if(from&&fresh__)fly(n.el,{left:from.left+from.width/2-25,top:from.top,width:50,height:72},{flip:dropFrom?.c!==cid,slam:true,dur:380})}
+    else if(deck&&(picker===null||n.hand||dealing)){const delay=(dealing?450:slow?1500:260)+order++*85;fly(n.el,deck,{dur:430,delay,flip:n.hand,arc:30});drew=true;setTimeout(()=>sfx.flick(),delay)}}
+  /* cards that left the table: to the discard pile, or into the other player's hand */
+  const dest=ev.t==='done'?app.querySelector('#disc')?.getBoundingClientRect():picker===1-i?oppR:null;
+  if(dest&&fresh__){let k=0;for(const[cid,was]of old)if(!now.has(cid)&&was.el.closest('.pairs'))ghostTo(was,dest,(slow?650:0)+k++*60,slow?950:520)}
+  const landed=dropFrom;dropFrom=null;
+  if(!fresh__)return;
+  if(ev.t==='deal'){sfx.riffle();stamp('Trump '+SYM[S.trump],S.players[S.att].name===me.name&&S.att===i?'You attack first':esc(S.players[S.att].name)+' attacks first','gold',1600)}
+  else if(ev.t==='attack'||ev.t==='beat'){setTimeout(()=>impact(ev.c),landed?.c===ev.c?250:370)}
+  else if(ev.t==='pass'){sfx.whoosh();setTimeout(()=>impact(ev.c),370);stamp('PASSED!','','blue',1100)}
+  else if(ev.t==='take'){sfx.boom();stamp(ev.p===i?'You take':esc(S.players[ev.p].name)+' takes','','red',1100)}
+  else if(ev.t==='wait')sfx.lift();
+  else if(ev.t==='pickup'){sfx.sweep()}
+  else if(ev.t==='done'){sfx.sweep();setTimeout(sfx.gold,250);stamp('BEATEN!','','green',1100)}
+  else if(ev.t==='call'){sfx.alarm();fxEl('flash '+(ev.ok?'red':'blue'),'',700);
+    setTimeout(()=>{sfx.boom();shake(30);stamp(ev.ok?'CAUGHT!':'HONEST!',(ev.ok?cardName(ev.c)+' was a cheat. ':cardName(ev.c)+' was fine. ')+(ev.picker===i?'You pick up':esc(S.players[ev.picker].name)+' picks up'),ev.ok?'red':'blue',2200);
+      burst(innerWidth/2,innerHeight*.4,50,ev.ok?'#ff5a5a':'#6fbbdc',190);setTimeout(sfx.sweep,500)},350)}}
+function durakEnd(){
+  const i=myIdx(),l=S.loser,series=S.series!=null;
+  const title=series?(S.series===i?'You are the DURAK':esc(S.players[1-i].name)+' is the DURAK'):l<0?'Draw':l===i?'You lost the round':'You win the round';
+  let h=`<div class="dk dend"><div class="big ${l===i?'lose':'win'}">${l<0?'🤝':l===i?'🤡':'👑'}</div><h2>${title}</h2>`;
+  h+=[i,1-i].map(p=>`<div class="seat"><span class="av">${S.players[p].av}</span><span>${esc(S.players[p].name)}</span>${word_(S.letters[p])}</div>`).join('');
+  if(series)h+=record();
+  h+=btn(S.ready[i]?'Waiting for partner…':series?'New series':'Next round',()=>doAct({a:'rematch'}),'pri',S.ready[i]);
+  return h+btn('Change game',()=>doAct({a:'lobby'}))+btn('Leave',()=>{LS.set('save',null);quit()},'alt')+'</div>'}
+function durakEndFx(){const id=S.mid+':end';if(dSeen===id)return;dSeen=id;const i=myIdx(),e=S.ev;
+  if(e.t!=='call')return durakFinale(i);
+  sfx.alarm();fxEl('flash '+(e.ok?'red':'blue'),'',700);stamp(e.ok?'CAUGHT!':'HONEST!',cardName(e.c)+(e.ok?' was a cheat':' was fine'),e.ok?'red':'blue',1900);setTimeout(()=>durakFinale(i),1900)}
+function durakFinale(i){
+  if(S.loser<0)return sfx.gold();
+  const lose=S.loser===i;stamp(S.series!=null?'DURAK!':lose?'+ '+'DURAK'[S.letters[i]-1]:'WIN!',S.series!=null?esc(S.players[S.series].name):'',lose?'red':'gold',2000);
+  sfx.boom();setTimeout(lose?sfx.lose:sfx.win,350);
+  for(let k=0;k<(S.series!=null?40:18);k++)fxEl('rain '+(k%2?'red':''),SYM[SU[k%4]],3600,`left:${Math.random()*100}vw;animation-delay:${Math.random()*.9}s;font-size:${18+Math.random()*30}px`);
+  if(!lose&&S.series!=null)confetti()}
+
 /* ---------- network ---------- */
 function send(m){if(conn&&conn.open)try{conn.send(m)}catch(e){}}
 function sendHistory(){for(let k=0;k<history_.length;k+=60)send({t:'h',h:history_.slice(k,k+60)})}
@@ -171343,9 +171583,10 @@ function quit(){clearTimeout(hostTimer);clearTimeout(buzzTimer);qkey='';joined=1
 /* ---------- UI ---------- */
 let prev='';
 function onState(){
-  const i=myIdx(),k=S.game==='word'?S.phase+S.mid+S.moves:S.phase+S.mid+(S.game==='board'?S.step+'.'+S.used?.length:S.round+'.'+S.qi);
+  const i=myIdx(),k=S.game==='durak'?S.phase+S.mid+S.ev?.n:S.game==='word'?S.phase+S.mid+S.moves:S.phase+S.mid+(S.game==='board'?S.step+'.'+S.used?.length:S.round+'.'+S.qi);
   if(k!==prev){prev=k;scrollTo(0,0);
-    if(S.phase==='intro')(S.next==='ddwager'||S.next==='final'?sfx.special:sfx.reveal)();
+    if(S.game==='durak'&&(S.phase==='dplay'||S.phase==='end')){}
+    else if(S.phase==='intro')(S.next==='ddwager'||S.next==='final'?sfx.special:sfx.reveal)();
     else if(S.phase==='wplay'){if(S.turn===i&&S.moves)setTimeout(sfx.turn,650)}
     else if(S.phase==='reveal')(S.ans[i]===S.qs[S.qi].c?sfx.good:sfx.bad)();
     else if(S.phase==='jreveal')(S.winner===i?sfx.good:sfx.bad)();
@@ -171354,7 +171595,7 @@ function onState(){
     else if((S.phase==='pick'||S.phase==='board')&&S.picker===i)sfx.turn();
     else if(S.phase==='end'){const s=score_();if(s[i]>=s[1-i]){confetti();sfx.win()}else sfx.lose()}}
   const n=S.players.length;if(n>joined&&S.phase==='lobby')sfx.join();joined=n;
-  render();if(S.game==='word')wordFx()}
+  render();if(S.game==='word')wordFx();if(S.game==='durak'&&S.phase==='end')durakEndFx()}
 let joined=1;
 const myIdx=()=>role==='host'?0:1;
 const score_=()=>score();
@@ -171375,7 +171616,7 @@ function introView(){const i=myIdx();let kicker,title,sub_='',col='#dedbd2';
     kicker=S.next==='final'?'Final question':S.next==='ddwager'?'Double Down':'For '+S.val;sub_=S.next==='ddwager'?esc(S.players[S.picker].name)+' plays this one alone':S.next==='final'?'Bets are locked':esc(S.players[S.picker].name)+' chose this'}
   else{col=CATS[S.cat][2];title=CATS[S.cat][1];kicker='Round '+(S.round+1)+' of '+ROUNDS;sub_=esc(S.players[S.picker].name)+' picked'}
   return`<div class="intro${S.next==='ddwager'?' dd':''}" style="--c:${col}"><i></i><span class="k">${kicker}</span><strong>${title}</strong><span class="s">${sub_}</span></div>`}
-function record(){const i=myIdx(),[a,b,d]=allTime(S.players[i].pid,S.players[1-i].pid),G={duel:'Quiz Duel',board:'Money Board',word:'Word Tiles'};
+function record(){const i=myIdx(),[a,b,d]=allTime(S.players[i].pid,S.players[1-i].pid),G={duel:'Quiz Duel',board:'Money Board',word:'Word Tiles',durak:'Durak'};
   const per=Object.entries(G).map(([g,n])=>{const l=history_.filter(x=>(x.g||'duel')===g&&x.p.includes(S.players[i].pid)&&x.p.includes(S.players[1-i].pid));return l.length?`<div class="row"><b class="v">${l.filter(x=>x.w===S.players[i].pid).length}</b><span class="mid">${n}</span><b class="v">${l.filter(x=>x.w===S.players[1-i].pid).length}</b></div>`:''}).join('');return`<div class="card"><div class="row"><span class="mid">All-time: ${esc(S.players[i].name)} ${a} – ${b} ${esc(S.players[1-i].name)} · ${d} draws</span></div>${per}</div>`}
 function btn(label,fn,cls='',dis=false,style=''){const id='b'+rid(6);queueMicrotask(()=>{const e=document.getElementById(id);if(e)e.onclick=fn});return`<button id="${id}" class="${cls}" style="${style}" ${dis?'disabled':''}>${label}</button>`}
 const seg=(title,opts,cur,set,dis)=>`<h3>${title}</h3><div class="seg">${opts.map(([v,l])=>btn(l,()=>{sfx.tap();set(v)},v===cur?'on':'',dis)).join('')}</div>`;
@@ -171399,16 +171640,20 @@ function render(){
     h=`<div class="top">${pl(S.players[i])}<div class="dim">vs</div>${pl(S.players[1-i])}</div>`;
     if(hostMe&&!S.players[1]){const url=location.origin+location.pathname+'?room='+room;const qr=qrcode(0,'M');qr.addData(url);qr.make();
       h+=`<p class="dim">Your partner scans this with the iPhone camera</p><div class="qr">${qr.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><p class="dim">or enters this code</p><div class="code">${room}</div>${btn('Share link',()=>navigator.share?navigator.share({url}).catch(()=>{}):navigator.clipboard?.writeText(url),'alt')}`}
-    h+=seg('Game',[['duel','Quiz Duel'],['board','Money Board'],['word','Word Tiles']],S.game||'duel',v=>{S.game=v;push()},!hostMe);
+    h+=seg('Game',[['duel','Quiz Duel'],['board','Money Board'],['word','Word Tiles'],['durak','Durak']],S.game||'duel',v=>{S.game=v;push()},!hostMe);
     if(S.game==='word'){h+=seg('Rules',[['classic','Classic'],['power','Power-ups']],S.wrules||'classic',v=>{S.wrules=v;push()},!hostMe)+seg('Board',[['standard','Standard'],['random','Random']],S.wkind||'standard',v=>{S.wkind=v;push()},!hostMe);
       h+=`<p class="dim">${S.wrules==='power'?'Classic rules plus power cards and ◆ squares that award them':'Standard rules. Only real words can be played, 50 extra for using all 7 tiles'}</p>`}
+    if(S.game==='durak'){h+=seg('Rules',[['classic','Classic'],['passing','Passing']],S.drules||'classic',v=>{S.drules=v;push()},!hostMe)+seg('Cheating',[[false,'Off'],[true,'On']],!!S.cheat,v=>{S.cheat=v;push()},!hostMe)+seg('Hints',[[false,'Off'],[true,'On']],!!S.hints,v=>{S.hints=v;push()},!hostMe);
+      h+=`<p class="dim">36 cards. Each lost round gives a letter; spell DURAK and you lose.${S.drules==='passing'?' Passing: answer with the same rank to send the attack back.':''}${S.cheat?' Cheating: sneak in wrong cards. Tap a card to call it, but a wrong call means you pick up.':''}</p>`}
     if(S.game==='board')h+=seg('Board size',[[5,'25 tiles'],[3,'15 tiles']],S.rows||5,v=>{S.rows=v;push()},!hostMe);
-    if(S.game!=='word')h+=seg('Questions',[[false,'All'],[true,'Checked only']],!!S.handOnly,v=>{S.handOnly=v;push()},!hostMe);
+    if(S.game!=='word'&&S.game!=='durak')h+=seg('Questions',[[false,'All'],[true,'Checked only']],!!S.handOnly,v=>{S.handOnly=v;push()},!hostMe);
     if(S.players[1])h+=record();
     h+=hostMe?btn('Start match',()=>{sfx.tap();const k=keep();S=Object.assign(fresh(rnd(2)),k);push()},'pri',!S.players[1]||!conn):`<p>Waiting for ${esc(S.players[0].name)} to start…</p>`;
     h+=btn('Leave',quit,'alt');
   }else if(S.phase==='intro'){h=head()+introView()}
   else if(S.phase==='wplay'){h=wordView()}
+  else if(S.phase==='dplay'){h=durakView()}
+  else if(S.game==='durak'&&S.phase==='end'){h=durakEnd()}
   else if(S.game==='board'&&S.phase!=='end'){h=boardView()}
   else if(S.phase==='pick'){
     h=head()+`<h2>Round ${S.round+1} of ${ROUNDS}</h2>`;
@@ -171436,10 +171681,11 @@ function render(){
   /* skip redraw when nothing visible changed, so animations and inputs stay put */
   const sig=h.replace(/id="b[a-z0-9]{6}"/g,'');if(sig===app.dataset.sig){h.match(/b[a-z0-9]{6}(?=")/g)?.forEach((id,n)=>{const e=app.querySelectorAll('button')[n];if(e)e.id=id});return}
   app.dataset.sig=sig;
+  const before=snapshot();document.body.classList.toggle('durak',!!S&&S.game==='durak'&&S.phase!=='lobby');
   const scr=!role?'home':!S?'wait':S.phase+(S.round??'')+'.'+(S.qi??'')+'.'+(S.step??''),fresh_=scr!==app.dataset.scr;app.dataset.scr=scr;
   const sx=app.querySelector('.wwrap'),sl=sx?[sx.scrollLeft,sx.scrollTop]:null;app.classList.remove('enter');app.innerHTML=h;const sy=app.querySelector('.wwrap');if(sy&&sy.classList.contains('zoom')&&!(sx&&sx.classList.contains('zoom'))){sy.scrollLeft=(sy.scrollWidth-sy.clientWidth)/2;sy.scrollTop=(sy.scrollHeight-sy.clientHeight)/2}else if(sy&&sl){sy.scrollLeft=sl[0];sy.scrollTop=sl[1]}if(fresh_){void app.offsetWidth;app.classList.add('enter')}
   const sc=app.querySelector('.score');if(sc){if(lastScore&&lastScore!==sc.textContent)sc.classList.add('bump');lastScore=sc.textContent}
-  bindBuzz();bindWord();tick()}
+  bindBuzz();bindWord();if(S&&S.phase==='dplay'){bindDurak();animateDurak(before)}tick()}
 
 let lastScore='';
 /* quit needs a second tap, so a stray touch cannot end a match */
