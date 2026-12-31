@@ -189,6 +189,7 @@ button.pri,.dk .dend button.pri{background:#0a0b0c;color:#e8d9a8;border:1px soli
 .opph{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:6px 0;min-height:30px}.opph span{width:16px;height:26px;border-radius:3px;border:1px solid #b99a4b80;background:linear-gradient(160deg,#2b3133,#101213)}.opph u{text-decoration:none;margin-left:5px;align-self:center}.opph u.used{opacity:.25}
 .table{display:grid;grid-template-columns:1fr 76px 1fr;align-items:center;gap:8px;padding:8px;background:#15181a;border:1px solid var(--line);border-radius:4px}.table .fr{width:76px}.pileinfo,.now{font-size:12px;color:var(--dim);text-align:center}.now b{display:block;font:600 24px "Grenze",serif}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tags span{font-size:11px;padding:3px 7px;border:1px solid #b99a4b80;color:#e8d9a8}
+.hlast{display:flex;flex-direction:column;align-items:center;gap:22px;padding:70px 0;text-align:center}.lastcards{display:flex;gap:8px;justify-content:center;scale:1.35;margin:30px 0}.lastcards .pc{position:static}
 .evline{font-size:12px;margin-top:6px;padding:6px 8px;border-left:3px solid #e53e3e;background:var(--panel)}.info{font-size:12px;min-height:34px;text-align:center;color:var(--text);margin-bottom:4px}
 .powers{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pw{width:auto;flex:1;margin:0;padding:7px 4px;font-size:12px;background:#0a0b0c;color:#f7d94c;border:1px solid #f7d94c66;border-radius:2px}.pw.on{background:#f7d94c;color:#101213}.pw.used{opacity:.3;text-decoration:line-through}
 .sheet>div{max-height:80vh;overflow:auto}.colors.many{grid-template-columns:repeat(5,1fr);gap:5px}.colors.many button{padding:12px 2px;font-size:13px}.colors .colp{color:#c487ff}.colors button.gold{overflow-wrap:anywhere}
@@ -171685,7 +171686,7 @@ const HR='23456789TJQKA',hv=r=>HR.indexOf(r)+2,label=r=>r==='T'?'10':r;
 /* a 3 is a window: it takes over the rank of whatever lies under it */
 const ranksOf=pile=>pile.reduce((a,c)=>{a.push(c[0]==='3'&&a.length?a[a.length-1]:c[0]);return a},[]);
 const topRank=()=>ranksOf(S.pile).pop()||null;
-function hCan(r){if(r==='2'||r==='3')return true;const t=topRank();if(!t||t==='3'||t==='2')return true;return t==='7'?hv(r)<=7:hv(r)>=hv(t)}
+function hCan(r){if(r==='2'||r==='3'||r==='T')return true;const t=topRank();if(!t||t==='3'||t==='2')return true;return t==='7'?hv(r)<=7:hv(r)>=hv(t)}
 const hNeed=()=>{const t=topRank();return!t||t==='3'||t==='2'?'Anything goes':t==='7'?'7 or lower':label(t)+' or higher'};
 const source=p=>S.hands[p].length?'hand':S.up[p].some(Boolean)?'up':'down';
 const hList=p=>source(p)==='hand'?S.hands[p]:source(p)==='up'?S.up[p].filter(Boolean):[];
@@ -171698,7 +171699,7 @@ function hStart(){const low=S.hands.map(h=>Math.min(99,...h.filter(c=>c[0]!=='2'
 const hDraw=p=>{while(S.hands[p].length<3&&S.deck.length)S.hands[p].push(S.deck.pop())};
 function hAfter(p,cards){
   const run=ranksOf(S.pile),n=run.length,four=n>=4&&run.slice(-4).every(r=>r===run[n-1]),burn=cards[0][0]==='T'||four;
-  if(burn){const burnt=S.pile.slice();S.gone+=burnt.length;S.pile=[];devent('burn',{p,four,cards,burnt})}else devent('play',{p,cards});
+  S.lastPlay=cards.slice();if(burn){const burnt=S.pile.slice();S.gone+=burnt.length;S.pile=[];devent('burn',{p,four,cards,burnt})}else devent('play',{p,cards});
   hDraw(p);
   if(!S.hands[p].length&&!S.up[p].some(Boolean)&&!S.down[p].some(Boolean)){S.loser=1-p;S.pts=[p===0?1:0,p===1?1:0];endMatch();return}
   if(!burn)S.turn=1-p}
@@ -171784,6 +171785,9 @@ function animateShit(old){
     fxEl('flash red','',600);setTimeout(()=>{shake(24);burst(cx,cy,45,'#ff8a3d',150);burst(cx,cy,25,'#f5dc5a',110)},120)}
   else if(ev.t==='pickup'){sfx.sweep();setTimeout(sfx.boom,150);stamp(name(ev.p)+(ev.p===i?' pick':' picks')+' up',ev.why==='flip'?'The face-down card did not fit':ev.count+' cards','red',1400);
     if(ev.p!==i&&opp&&pile){let k=0;for(const[cid,was]of old)if(was.el.closest('.pile'))ghostTo(was,opp,k++*60,500)}}}
+let hShown='',hWait='';
+function shitLast(){const i=myIdx(),w=1-S.loser,cards=S.lastPlay;
+  return`<div class="dk hlast"><h2>${w===i?'Your last card':esc(S.players[w].name)+'’s last card'+(cards.length>1?'s':'')}</h2><div class="lastcards">${cards.map(c=>face(c,'','','')).join('')}</div></div>`}
 function shitEnd(){const i=myIdx(),lose=S.loser===i;
   return`<div class="dk dend"><div class="big">${lose?'💩':'👑'}</div><h2>${lose?'You are the Shithead':esc(S.players[S.loser].name)+' is the Shithead'}</h2><p class="drink">🍺 ${lose?'Drink up!':esc(S.players[S.loser].name)+' drinks'}</p>${record()}${btn(S.ready[i]?'Waiting for partner…':'Rematch',()=>doAct({a:'rematch'}),'pri',S.ready[i])}${btn('Change game',()=>doAct({a:'lobby'}))}${btn('Leave',()=>{LS.set('save',null);quit()},'alt')}</div>`}
 
@@ -172425,7 +172429,7 @@ function onState(){
     else if((S.phase==='pick'||S.phase==='board')&&S.picker===i)sfx.turn();
     else if(S.phase==='end'){const s=score_();if(s[i]>=s[1-i]){confetti();sfx.win()}else sfx.lose()}}
   const n=S.players.length;if(n>joined&&S.phase==='lobby')sfx.join();joined=n;
-  render();if(S.game==='word')wordFx();if(S.game==='durak'){if(S.phase==='end')durakEndFx();else durakAuto()}if(['shithead','schocken','uno'].includes(S.game)&&S.phase==='end')endFx()}
+  render();if(S.game==='word')wordFx();if(S.game==='durak'){if(S.phase==='end')durakEndFx();else durakAuto()}if(['schocken','uno'].includes(S.game)&&S.phase==='end')endFx()}
 let joined=1;
 const myIdx=()=>role==='host'?0:1;
 const score_=()=>score();
@@ -172501,7 +172505,8 @@ function render(){
   else if(S.phase==='dplay'){h=durakView()}
   else if(S.game==='durak'&&S.phase==='end'){h=durakEnd()}
   else if(S.phase==='hsetup'||S.phase==='hplay'){h=shitView()}
-  else if(S.game==='shithead'&&S.phase==='end'){h=shitEnd()}
+  else if(S.game==='shithead'&&S.phase==='end'){
+    if(hShown!==S.mid&&S.forfeit==null&&S.lastPlay){const mid=S.mid;if(hWait!==mid){hWait=mid;setTimeout(()=>{hShown=mid;render()},3200)}h=shitLast()}else{h=shitEnd();endFx()}}
   else if(S.phase==='splay'){h=schockView()}
   else if(S.phase==='uplay'){h=unoView()}
   else if(S.phase==='fplay'){h=franticView()}
