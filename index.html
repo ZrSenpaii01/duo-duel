@@ -191,7 +191,7 @@ button.pri,.dk .dend button.pri{background:#0a0b0c;color:#e8d9a8;border:1px soli
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tags span{font-size:11px;padding:3px 7px;border:1px solid #b99a4b80;color:#e8d9a8}
 .hlast{display:flex;flex-direction:column;align-items:center;gap:22px;padding:70px 0;text-align:center}.lastcards{display:flex;gap:8px;justify-content:center;scale:1.35;margin:30px 0}.lastcards .pc{position:static}
 .sreveal{text-align:center;padding-top:20px}.srow{margin:18px 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.srow .dice{justify-content:center;margin:10px 0}.srow b{display:block;min-height:30px;font:600 24px "Grenze",serif;color:#e8d9a8}.srow.pop .die{animation:spop .45s ease-out}@keyframes spop{0%{transform:scale(1.5) rotate(-20deg);filter:brightness(2.5)}100%{transform:none}}
-.pbox.out{opacity:.4}.sk.many .opps{zoom:.72}.sk.many .felt.mid{min-height:74px}.sreveal.many .srow{margin:8px 0;padding:6px}.sreveal.many .die{width:44px;height:44px;padding:6px}.sreveal.many .die i{width:8px;height:8px}
+.pbox.out{opacity:.4}.sk.many .opps{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px}.sk.many .opps .pbox{zoom:.62;min-width:0}.sk.many .opps .die{width:46px;height:46px;padding:6px}.sk.many .opps .die i{width:8px;height:8px}.sk.many .opps .lids{display:none}.sk.many .opps .dice{justify-content:center;gap:5px}.sk.many .opps .tray{justify-content:center}.sh3 .foes .seat,.sh4 .foes .seat{flex-wrap:wrap}.sh3 .foes .letters_,.sh4 .foes .letters_{zoom:.7}.top.many{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.top.many .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.top.many .pt{font-size:18px;font-weight:700}.row.multi .mid{flex:1;min-width:0;text-align:left}.row.multi .v{width:44px;flex:none;text-align:center}.row.multi .dots{justify-content:center;gap:2px;zoom:.75}.dir{font-size:11px;color:var(--muted,#999);white-space:nowrap}.foes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.ocol{min-width:0}.sh3 .ocol,.sh4 .ocol{display:flex;flex-direction:column;align-items:stretch}.sh3 .foes .seat,.sh4 .foes .seat{gap:4px;padding:5px 6px;font-size:12px}.sh3 .foes .seat span:nth-child(2),.sh4 .foes .seat span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh3 .foes .fan,.sh4 .foes .fan{zoom:.7;margin-top:6px}.sh3 .foes .spots{zoom:.85}.sh4 .foes .spots{zoom:.62}.sk.many .felt.mid{min-height:74px}.sreveal.many .srow{margin:8px 0;padding:6px}.sreveal.many .die{width:44px;height:44px;padding:6px}.sreveal.many .die i{width:8px;height:8px}
 .evline{font-size:12px;margin-top:6px;padding:6px 8px;border-left:3px solid #e53e3e;background:var(--panel)}.info{font-size:12px;min-height:34px;text-align:center;color:var(--text);margin-bottom:4px}
 .powers{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pw{width:auto;flex:1;margin:0;padding:7px 4px;font-size:12px;background:#0a0b0c;color:#f7d94c;border:1px solid #f7d94c66;border-radius:2px}.pw.on{background:#f7d94c;color:#101213}.pw.used{opacity:.3;text-decoration:line-through}
 .sheet>div{max-height:80vh;overflow:auto}.colors.many{grid-template-columns:repeat(5,1fr);gap:5px}.colors.many button{padding:12px 2px;font-size:13px}.colors .colp{color:#c487ff}.colors button.gold{overflow-wrap:anywhere}
@@ -171133,42 +171133,45 @@ function draw(cat,handOnly){
 }
 
 /* ---------- host: game logic ---------- */
-const newMatch=starter=>({phase:'pick',mid:rid(12),round:0,qi:0,starter,picker:starter,offers:offers([]),played:[],qs:[],ans:[null,null],marks:[[],[]],ready:[false,false]});
+const each_=v=>S.players.map(()=>v),lists=()=>S.players.map(()=>[]);
+const newMatch=starter=>({phase:'pick',mid:rid(12),round:0,qi:0,starter,picker:starter,offers:offers([]),played:[],qs:[],ans:each_(null),marks:lists(),spent:lists(),ready:each_(false)});
 function offers(played){return shuffle(Object.keys(DB.core).filter(c=>!played.includes(c))).slice(0,3)}
 function push(){S.seq=(S.seq||0)+1;LS.set('save',{room,S});send({t:'state',s:S,left:Math.max(0,deadline-Date.now()),h:history_.slice(-3)});onState()}
 function timed(d){S.dur=d;S.step=(S.step||0)+1;deadline=Date.now()+d;if(!conn)S.pausedLeft=d;else delete S.pausedLeft;push();arm()}
 function intro(next){S.phase='intro';S.next=next;timed(next==='ddwager'?2400:2000)}
 function afterIntro(){if(S.phase!=='intro')return;
   if(S.next==='question')startQuestion();else if(S.next==='clue')openClue(11500,1500);else if(S.next==='final')startFinal();else{S.phase=S.next;S.next=null;push()}}
-function startQuestion(){S.phase='question';S.ans=[null,null];timed(TIME)}
+function startQuestion(){S.phase='question';S.ans=each_(null);timed(TIME)}
 const TIMED=['intro','question','reveal','clue','answer','jreveal','final'];
 function arm(){clearTimeout(hostTimer);if(!S||!TIMED.includes(S.phase)||S.pausedLeft!==undefined)return;
   const fn={intro:afterIntro,question:finishQuestion,reveal:afterReveal,clue:()=>{if(S.buzz.some(x=>x!==null))resolveBuzz();else showAnswer(-1)},answer:()=>wrong(-1),jreveal:nextTile,final:finishFinal}[S.phase];
   const grace=['question','answer','final','clue'].includes(S.phase)?1200:0;
   hostTimer=setTimeout(fn,Math.max(0,deadline-Date.now())+grace)}
 function finishQuestion(){if(S.phase!=='question')return;clearTimeout(hostTimer);
-  const c=S.qs[S.qi].c;[0,1].forEach(p=>{if(S.ans[p]===null)S.ans[p]=-1;S.marks[p].push(S.ans[p]===c);if(S.ans[p]>=0){S.spent=S.spent||[[],[]];S.spent[p].push(Math.min(TIME,TIME-(S.at?.[p]??0)))}});S.phase='reveal';timed(3000)}
+  const c=S.qs[S.qi].c;S.players.forEach((x,p)=>{if(S.ans[p]===null)S.ans[p]=-1;S.marks[p].push(S.ans[p]===c);if(S.ans[p]>=0){S.spent=S.spent||lists();S.spent[p].push(Math.min(TIME,TIME-(S.at?.[p]??0)))}});S.phase='reveal';timed(3000)}
 function afterReveal(){if(S.phase!=='reveal')return;
   if(S.qi<2){S.qi++;startQuestion();return}
-  S.round++;S.ready=[false,false];S.phase='roundEnd';
+  S.round++;S.ready=S.players.map(p=>!!p.bot);S.phase='roundEnd';
   if(S.round>=ROUNDS)endMatch();
   push()}
-function endMatch(){S.phase='end';S.ready=[false,false];const [a,b]=score(),ids=S.players.map(p=>p.pid);
-  merge([{id:S.mid,g:S.game||'duel',t:Date.now(),p:ids.slice(0,2),w:S.players.length>2?(S.loser===0?ids[1]:S.loser===1?ids[0]:'draw'):S.forfeit!=null?ids[1-S.forfeit]:a>b?ids[0]:b>a?ids[1]:'draw',s:[a,b]}])}
+/* the one seat with the most points, or -1 for a draw */
+const topSeat=()=>{const v=score(),m=Math.max(...v.filter((x,p)=>p!==S.forfeit)),w=v.map((x,p)=>x===m&&p!==S.forfeit?p:-1).filter(p=>p>=0);return w.length===1?w[0]:-1};
+function endMatch(){S.phase='end';S.ready=S.players.map(p=>!!p.bot);const [a,b]=score(),ids=S.players.map(p=>p.pid),quiz=['duel','board','word'].includes(S.game||'duel');
+  merge([{id:S.mid,g:S.game||'duel',t:Date.now(),p:ids.slice(0,2),w:S.players.length>2?(quiz?(topSeat()===0?ids[0]:topSeat()===1?ids[1]:'draw'):S.loser===0?ids[1]:S.loser===1?ids[0]:'draw'):S.forfeit!=null?ids[1-S.forfeit]:a>b?ids[0]:b>a?ids[1]:'draw',s:[a,b]}])}
 const score=()=>S.game&&S.game!=='duel'?S.pts.slice():S.marks.map(m=>m.filter(Boolean).length);
 const fresh=starter=>S.game==='frantic'?newFrantic(S&&S.phase==='fround'?null:S):S.game==='uno'?newUno():S.game==='shithead'?newShit():S.game==='schocken'?newSchock():S.game==='durak'?newDurak():S.game==='word'?newWord(starter,S.wrules||'classic',S.wkind||'standard'):S.game==='board'?newBoard(starter,S.rows||5):Object.assign(newMatch(starter),{game:'duel'});
 const BOTN=['Bruno','Greta','Kalle','Mitzi','Otto','Frieda','Paule','Rosa','Hugo','Lotte','Egon','Trudi','Fiete','Nelly','Kurt','Wanda','Bosse','Juna','Lenny','Ida'],BOTI=['🦊','🐼','🐸','🦁','🐨','🐯','🐙','🦄','🐧','🐝','🐱','🐶','🦉','🦝','🐺','🐻','🐷','🐵','🦈','🐲'];
 /* two humans first, then this match's computer players with new names and icons */
-function seatBots(){const base=S.players.slice(0,2),n=S.game==='schocken'&&!S.solo?S.bots||0:0,taken=base.map(p=>p.av),
+function seatBots(){const base=S.solo?S.players.slice(0,2):humans().slice(0,seats()),n=MANY.includes(S.game||'duel')&&!S.solo?Math.min(S.bots||0,4-base.length):0,taken=base.map(p=>p.av),
   names=shuffle(BOTN.filter(x=>!base.some(p=>p.name===x))),icons=shuffle(BOTI.filter(x=>!taken.includes(x)));
-  S.players=base.concat(Array.from({length:n},(_,k)=>({pid:'bot'+(k+2),name:names[k],av:icons[k],bot:true})))}
+  S.players=base.concat(Array.from({length:n},(_,k)=>({pid:'bot'+(base.length+k),name:names[k],av:icons[k],bot:true})))}
 const keep=()=>({bots:S.bots,solo:S.solo,level:S.level,players:S.players,handOnly:S.handOnly,seq:S.seq,game:S.game,rows:S.rows||5,step:S.step,wrules:S.wrules,wkind:S.wkind,drules:S.drules,cheat:S.cheat,hints:S.hints,flimit:S.flimit,fsix:S.fsix,fdiy:S.fdiy});
 function act(p,m){if(!S||(m.mid&&m.mid!==S.mid))return;
   if(m.a==='pick'&&S.phase==='pick'&&p===S.picker&&S.offers.includes(m.cat)){S.cat=m.cat;S.played.push(m.cat);S.qs=draw(m.cat,S.handOnly);S.qi=0;intro('question')}
   else if(m.a==='answer'&&S.phase==='question'&&m.k===S.round+'.'+S.qi&&S.ans[p]===null&&[-1,0,1,2,3].includes(m.i)){S.ans[p]=m.i;S.at=S.at||[0,0];S.at[p]=Math.max(0,deadline-Date.now());if(S.ans.every(x=>x!==null))finishQuestion();else push()}
-  else if(m.a==='next'&&S.phase==='roundEnd'){S.ready[p]=true;if(S.ready.every(Boolean)){S.phase='pick';S.picker=(S.starter+S.round)%2;S.offers=offers(S.played);S.qi=0}push()}
-  else if(m.a==='rematch'&&S.phase==='end'){S.ready[p]=true;if(S.ready.every(Boolean)){seatBots();const k=keep();S=Object.assign(fresh(1-S.starter),k)}push()}
-  else if(m.a==='lobby'&&S.phase==='end'){S=Object.assign({phase:'lobby'},keep());S.players=S.players.slice(0,2);push()}
+  else if(m.a==='next'&&S.phase==='roundEnd'){S.ready[p]=true;if(S.ready.every(Boolean)){S.phase='pick';S.picker=(S.starter+S.round)%S.players.length;S.offers=offers(S.played);S.qi=0}push()}
+  else if(m.a==='rematch'&&S.phase==='end'){S.ready[p]=true;if(S.ready.every(Boolean)){seatBots();const k=keep();S=Object.assign(fresh((S.starter+1)%S.players.length),k)}push()}
+  else if(m.a==='lobby'&&S.phase==='end'){S=Object.assign({phase:'lobby'},keep());S.players=humans();push()}
   else if(S.game==='board')boardAct(p,m)
   else if(S.game==='word')wordAct(p,m)
   else if(S.game==='durak')durakAct(p,m)
@@ -171188,33 +171191,33 @@ function drawOne(cat,diff){const all=S.handOnly?DB.core[cat]:DB.core[cat].concat
   if(!l.length){all.forEach(x=>seen.delete(hash(x[0])));l=all}
   const x=l[rnd(l.length)];seen.add(hash(x[0]));saveSeen();return mcq(x)}
 function newBoard(starter,rows){const cats=shuffle(Object.keys(DB.core)).slice(0,5);
-  return{phase:'board',game:'board',mid:rid(12),starter,picker:starter,rows,cats,used:[],pts:[0,0],ready:[false,false],dd:rnd(5)+'.'+(1+rnd(rows-1)),step:0,marks:[[],[]]}}
+  return{phase:'board',game:'board',mid:rid(12),starter,picker:starter,rows,cats,used:[],pts:each_(0),ready:each_(false),dd:rnd(5)+'.'+(1+rnd(rows-1)),step:0,marks:lists()}}
 let buzzTimer=null;
-function openClue(dur,lock){S.phase='clue';S.lock=lock;S.buzz=[null,null];timed(dur)}
+function openClue(dur,lock){S.phase='clue';S.lock=lock;S.buzz=each_(null);timed(dur)}
 function toAnswer(p){S.who=p;S.phase='answer';timed(12000)}
-function resolveBuzz(){clearTimeout(buzzTimer);buzzTimer=null;if(S.phase!=='clue')return;const [a,b]=S.buzz;if(a===null&&b===null)return;toAnswer(b===null||(a!==null&&a<=b)?0:1)}
+function resolveBuzz(){clearTimeout(buzzTimer);buzzTimer=null;if(S.phase!=='clue')return;const first=S.buzz.map((v,p)=>[v,p]).filter(x=>x[0]!==null).sort((a,b)=>a[0]-b[0])[0];if(first)toAnswer(first[1])}
 function showAnswer(winner){S.phase='jreveal';S.winner=winner;timed(3500)}
 function wrong(i){const p=S.who;S.pts[p]-=S.val;if(i>=0)S.tried.push(i);S.locked[p]=true;
-  if(!S.isDD&&!S.locked[1-p])openClue(8000,700);else showAnswer(-1)}
+  if(!S.isDD&&S.locked.some(x=>!x))openClue(8000,700);else showAnswer(-1)}
 function boardAnswer(p,i){if(S.phase==='answer'&&p===S.who){S.last=[p,i];if(i===S.clue.c){S.pts[p]+=S.val;S.picker=p;showAnswer(p)}else wrong(i)}
   else if(S.phase==='final'&&S.ans[p]===null){S.ans[p]=i;if(S.ans.every(x=>x!==null))finishFinal();else push()}}
 function nextTile(){if(S.used.length<S.rows*5){S.phase='board';S.isDD=false;push();return}
-  S.phase='fwager';S.fcat=shuffle(Object.keys(DB.core).filter(c=>!S.cats.includes(c)))[0];S.wager=[0,1].map(p=>S.pts[p]>0?null:0);
+  S.phase='fwager';S.fcat=shuffle(Object.keys(DB.core).filter(c=>!S.cats.includes(c)))[0];S.wager=S.pts.map(v=>v>0?null:0);
   if(S.wager.every(w=>w!==null))intro('final');else push()}
-function startFinal(){S.clue=drawOne(S.fcat,3);S.ans=[null,null];S.phase='final';timed(30000)}
-function finishFinal(){clearTimeout(hostTimer);[0,1].forEach(p=>{if(S.ans[p]===null)S.ans[p]=-1;S.pts[p]+=(S.ans[p]===S.clue.c?1:-1)*S.wager[p]});endMatch();push()}
+function startFinal(){S.clue=drawOne(S.fcat,3);S.ans=each_(null);S.phase='final';timed(30000)}
+function finishFinal(){clearTimeout(hostTimer);S.players.forEach((x,p)=>{if(S.ans[p]===null)S.ans[p]=-1;S.pts[p]+=(S.ans[p]===S.clue.c?1:-1)*S.wager[p]});endMatch();push()}
 function boardAct(p,m){
   if(m.a==='tile'&&S.phase==='board'&&p===S.picker){const key=m.c+'.'+m.r;if(!(m.c>=0&&m.c<5&&m.r>=0&&m.r<S.rows)||S.used.includes(key))return;
-    S.used.push(key);S.cat=S.cats[m.c];S.val=(m.r+1)*200;S.isDD=key===S.dd;S.clue=drawOne(S.cat,S.rows===3?m.r+1:[1,1,2,2,3][m.r]);S.tried=[];S.locked=[false,false];S.last=null;
+    S.used.push(key);S.cat=S.cats[m.c];S.val=(m.r+1)*200;S.isDD=key===S.dd;S.clue=drawOne(S.cat,S.rows===3?m.r+1:[1,1,2,2,3][m.r]);S.tried=[];S.locked=each_(false);S.last=null;
     intro(S.isDD?'ddwager':'clue')}
-  else if(m.a==='wager'&&S.phase==='ddwager'&&p===S.picker){const max=Math.max(1000,S.pts[p]);S.val=Math.min(max,Math.max(100,m.v|0));S.locked[1-p]=true;toAnswer(p)}
+  else if(m.a==='wager'&&S.phase==='ddwager'&&p===S.picker){const max=Math.max(1000,S.pts[p]);S.val=Math.min(max,Math.max(100,m.v|0));S.locked=S.players.map((x,k)=>k!==p);toAnswer(p)}
   else if(m.a==='wager'&&S.phase==='fwager'&&S.wager[p]===null){S.wager[p]=Math.min(Math.max(0,S.pts[p]),Math.max(0,m.v|0));if(S.wager.every(w=>w!==null))intro('final');else push()}
   else if(m.a==='buzz'&&S.phase==='clue'&&m.k===S.step&&!S.locked[p]&&S.buzz[p]===null){S.buzz[p]=Math.max(0,+m.ms||0);
-    if(S.locked[1-p]||S.buzz[1-p]!==null)resolveBuzz();else buzzTimer=setTimeout(resolveBuzz,400)}
+    if(S.players.every((x,k)=>S.locked[k]||S.buzz[k]!==null))resolveBuzz();else if(S.buzz.filter(x=>x!==null).length===1)buzzTimer=setTimeout(resolveBuzz,400)}
   else if(m.a==='answer'&&m.k===S.step&&[-1,0,1,2,3].includes(m.i))boardAnswer(p,m.i)}
 
 /* Money Board screens */
-function boardView(){const i=myIdx(),o=S.players[1-i];let h=head();
+function boardView(){const i=myIdx(),np=S.players.length,o=S.players[np>2?S.picker:1-i];let h=head();
   if(S.phase==='board'){h+=`<p class="dim">${S.picker===i?'Your turn: pick a tile':esc(o.name)+' is picking…'}</p><div class="grid">`;
     h+=S.cats.map(c=>`<div class="gh" lang="en" style="border-top-color:${CATS[c][2]}">${CATS[c][1]}</div>`).join('');
     for(let r=0;r<S.rows;r++)for(let c=0;c<5;c++){const used=S.used.includes(c+'.'+r);h+=btn((r+1)*200,()=>doAct({a:'tile',c,r}),used?'tile used':'tile',used||S.picker!==i)}
@@ -171223,16 +171226,16 @@ function boardView(){const i=myIdx(),o=S.players[1-i];let h=head();
   if(S.phase==='ddwager'){h+=`<h2>Double Down</h2><p class="dim">${CATS[S.cat][1]}</p>`;
     return h+(S.picker===i?'<p>Only you answer. How much do you bet?</p>'+wagers(Math.max(1000,S.pts[i]),100):`<p>${esc(o.name)} is placing a bet…</p>`)}
   if(S.phase==='fwager'){h+=`<h2>Final question</h2><p>Category: <b style="color:${CATS[S.fcat][2]}">${CATS[S.fcat][1]}</b></p>`;
-    return h+(S.wager[i]===null?'<p class="dim">Bet in secret</p>'+wagers(S.pts[i],0):`<p class="dim">Waiting for ${esc(o.name)}…</p>`)}
+    return h+(S.wager[i]===null?'<p class="dim">Bet in secret</p>'+wagers(S.pts[i],0):`<p class="dim">Waiting for ${np>2?'the others':esc(o.name)}…</p>`)}
   const x=S.clue,fin=S.phase==='final',rev=S.phase==='jreveal',cat=fin?S.fcat:S.cat;
   h+=`<div class="meta"><span style="color:${CATS[cat][2]}">${CATS[cat][1]}</span><span>${fin?'Final · your bet '+S.wager[i]:S.val}</span></div><div class="q">${esc(x.q)}</div><div class="bar"><div id="bar"></div></div>`;
-  if(S.phase==='clue')return h+(S.locked[i]?`<p>You missed. ${esc(o.name)} can buzz now.</p>`:`<button id="buzz" class="buzz" disabled>Buzz</button>`);
-  if(S.phase==='answer'&&S.who!==i)return h+`<h2>${esc(o.name)} is answering…</h2>`;
+  if(S.phase==='clue')return h+(S.locked[i]?`<p>You missed. ${np>2?'The others':esc(o.name)} can buzz now.</p>`:`<button id="buzz" class="buzz" disabled>Buzz</button>`);
+  if(S.phase==='answer'&&S.who!==i)return h+`<h2>${esc(S.players[S.who].name)} is answering…</h2>`;
   const sent=drawn.startsWith(S.mid+':'+S.step+':')?+drawn.split(':')[2]:(fin?S.ans[i]:null);
   h+=x.o.map((t,n)=>{let cls='opt';if(rev){if(n===x.c)cls+=' good';else if(S.tried.includes(n))cls+=' bad'}else if(n===sent)cls+=' sel';
     return btn(`<span>${esc(t)}</span>`,()=>choose(n),cls,rev||sent!==null||S.tried.includes(n))}).join('');
   if(rev)h+=`<p>${S.winner<0?'Nobody got it':(S.winner===i?'You':esc(S.players[S.winner].name))+' +'+S.val}</p>`;
-  if(fin&&sent!==null)h+=`<p class="dim">Waiting for ${esc(o.name)}…</p>`;
+  if(fin&&sent!==null)h+=`<p class="dim">Waiting for ${np>2?'the others':esc(o.name)}…</p>`;
   return h}
 /* A tap only counts on the button it started on. The buzzer fires on touch-down and the answers
    appear under the finger, so lifting it (or a quick second tap) must not pick one. */
@@ -171287,19 +171290,19 @@ function evaluate(S_,tiles,arm=[]){
 
 /* ---------- Word Tiles: host ---------- */
 const CARDS={double:['Double','Your next word scores twice'],again:['Encore','Play again after your next word'],anagram:['Scramble','Your next words only need to be anagrams of real words'],
-  wild:['Wild','Turn one of your tiles into a blank'],swap:['Refresh','Swap tiles and keep your turn'],raid:['Raid','Trade one tile for a random tile of your partner']};
+  wild:['Wild','Turn one of your tiles into a blank'],swap:['Refresh','Swap tiles and keep your turn'],raid:['Raid','Trade one tile for a random tile of the next player']};
 const ARMED=['double','again','anagram'];
 const card=()=>Object.keys(CARDS)[rnd(6)];
 function newWord(starter,rules,kind){
-  const bag=shuffle(BAG.split('')),racks=[bag.splice(0,7),bag.splice(0,7)],layout=layoutFor(kind),power=rules==='power';
+  const bag=shuffle(BAG.split('')),racks=S.players.map(()=>bag.splice(0,7)),layout=layoutFor(kind),power=rules==='power';
   const free=shuffle([...Array(N*N).keys()].filter(i=>!layout[i]&&i!==MID));
   return{phase:'wplay',game:'word',wrules:rules,wkind:kind,mid:rid(12),starter,turn:starter,moves:0,board:Array(N*N).fill(null),layout,gifts:power?free.slice(0,10):[],
-    bag,racks,pts:[0,0],passes:[0,0],cards:power?[[card()],[card()]]:[[],[]],log:[],last:[],dry:0,best:[null,null],bingos:[0,0],ready:[false,false],marks:[[],[]]}}
+    bag,racks,pts:each_(0),passes:each_(0),cards:S.players.map(()=>power?[card()]:[]),log:[],last:[],dry:0,best:each_(null),bingos:each_(0),ready:each_(false),marks:lists()}}
 const refill=p=>{while(S.racks[p].length<7&&S.bag.length)S.racks[p].push(S.bag.pop())};
 function logMove(p,t,pts=0){S.log=[{p,t,pts,n:S.moves},...S.log].slice(0,12)}
-function endTurn(again){S.moves++;if(!again)S.turn=1-S.turn}
-function finishWord(out){if(out>=0){const left=S.racks.map(r=>r.reduce((a,l)=>a+VAL[l],0));S.pts=S.pts.map((v,p)=>v-left[p]+(p===out?left[1-p]:0));S.endNote=S.players[out].name+' used every tile'}
-  else S.endNote='Both passed three times in a row';endMatch()}
+function endTurn(again){S.moves++;if(!again)S.turn=(S.turn+1)%S.players.length}
+function finishWord(out){if(out>=0){const left=S.racks.map(r=>r.reduce((a,l)=>a+VAL[l],0));S.pts=S.pts.map((v,p)=>v-left[p]+(p===out?left.reduce((a,l)=>a+l,0)-left[p]:0));S.endNote=S.players[out].name+' used every tile'}
+  else S.endNote='Everyone passed three times in a row';endMatch()}
 function wordAct(p,m){
   if(S.phase==='wplay'&&m.a==='wforfeit'){S.forfeit=p;S.endNote=S.players[p].name+' forfeited';endMatch();return push()}
   if(S.phase!=='wplay'||p!==S.turn||m.n!==S.moves)return;
@@ -171322,7 +171325,7 @@ function wordAct(p,m){
   else if(m.a==='wcard'){const k=m.k,at=S.cards[p].indexOf(k);if(at<0||!distinct(m.idx)||!m.idx.length)return;
     if(k==='wild'){if(m.idx.length!==1||rack[m.idx[0]]==='?')return;rack[m.idx[0]]='?'}
     else if(k==='swap'){if(!S.bag.length||m.idx.length>S.bag.length)return;exchange(p,m.idx)}
-    else if(k==='raid'){const o=S.racks[1-p];if(m.idx.length!==1||!o.length)return;const j=rnd(o.length);[rack[m.idx[0]],o[j]]=[o[j],rack[m.idx[0]]]}
+    else if(k==='raid'){const o=S.racks[(p+1)%S.players.length];if(m.idx.length!==1||!o.length)return;const j=rnd(o.length);[rack[m.idx[0]],o[j]]=[o[j],rack[m.idx[0]]]}
     else return;
     S.cards[p].splice(at,1);logMove(p,'used '+CARDS[k][0]);S.moves++}
   else return;
@@ -171386,7 +171389,7 @@ function rackTap(r){
   if(W.mode){const k=W.pick.indexOf(r);if(k>=0)W.pick.splice(k,1);else if(W.mode==='wild'||W.mode==='raid')W.pick=[r];else W.pick.push(r);return wredraw()}
   W.sel=W.sel===r?null:r;wredraw()}
 function wordView(){
-  wsync();const i=myIdx(),my=S.turn===i,rack=S.racks[i],o=S.players[1-i];
+  wsync();const i=myIdx(),my=S.turn===i,rack=S.racks[i],np=S.players.length,o=S.players[np>2?S.turn:1-i];
   const e=W.pend.length?evaluate(S,W.pend,W.arm):null;
   const fresh=animKey!==S.mid+S.moves;animKey=S.mid+S.moves;
   let h=head()+`<div class="meta"><span>${my?'<b>Your turn</b>':esc(o.name)+' is thinking…'}</span><span>${S.bag.length} tiles left</span></div>`;
@@ -171409,7 +171412,7 @@ function wordView(){
   h+='<div class="acts">'+btn(e&&!e.err?'Play for '+e.score:'Play',()=>doAct({a:'wplay',tiles:W.pend,arm:W.arm,n:S.moves}),'pri',!my||!e||!!e.err)+btn('Pass',()=>{W.mode=null;if(W.passArm){doAct({a:'wpass',n:S.moves})}else{W.passArm=true;wredraw()}},'alt',!my).replace('>Pass<','>'+(W.passArm?'Tap to confirm':'Pass')+'<')+'</div>';
   if(S.wrules==='power'){h+=`<h3>Your power cards (${S.cards[i].length}/3)</h3>`;
     h+=S.cards[i].map((k,n)=>{const on=W.arm.includes(k)&&S.cards[i].indexOf(k)===n;return btn(`<b>${CARDS[k][0]}</b><span>${CARDS[k][1]}</span>`,()=>{if(ARMED.includes(k)){const a=W.arm.indexOf(k);a>=0?W.arm.splice(a,1):W.arm.push(k)}else{W.mode=k;W.pend=[];W.pick=[]}sfx.special();render()},'pcard'+(on?' on':''),!my)}).join('')||'<p class="dim">Cover a ◆ or play 5+ tiles to earn one</p>';
-    h+=`<p class="dim">${esc(o.name)} holds ${S.cards[1-i].length}</p>`}
+    h+=`<p class="dim">${S.players.map((x,p)=>p===i?'':esc(x.name)+' holds '+S.cards[p].length).filter(Boolean).join(' · ')}</p>`}
   h+=btn(W.ffArm?'Tap again to forfeit':'Forfeit game',()=>{if(W.ffArm)doAct({a:'wforfeit'});else{W.ffArm=true;wredraw()}},'alt ff');
   if(S.log.length)h+='<h3>Last moves</h3><div class="card">'+S.log.slice(0,6).map(x=>`<div class="row"><span class="who">${esc(S.players[x.p].name)}</span><span class="mid">${esc(x.t)}</span><b>${x.pts?'+'+x.pts:''}</b></div>`).join('')+'</div>';
   return h}
@@ -171437,53 +171440,62 @@ const rankName=c=>c[0]==='T'?'10':c[0],cardName=c=>rankName(c)+SYM[c[1]];
 const beats=(d,a,tr)=>d[1]===a[1]?ORD(d)>ORD(a):d[1]===tr;
 const tableCards=()=>S.table.flatMap(t=>t.d?[t.a,t.d]:[t.a]);
 const unbeaten=()=>S.table.map((t,i)=>t.d?-1:i).filter(i=>i>=0);
-const canPass=(p,c)=>S.drules==='passing'&&!S.take&&p!==S.att&&S.table.length>0&&S.table.every(t=>!t.d&&t.a.c[0]===c[0])&&S.hands[S.att].length>=S.table.length+1;
-const roomFor=()=>unbeaten().length<S.hands[1-S.att].length;
+const canPass=(p,c)=>S.drules==='passing'&&!S.take&&p===S.def&&S.table.length>0&&S.table.every(t=>!t.d&&t.a.c[0]===c[0])&&S.hands[dNext(p)].length>=S.table.length+1;
+const roomFor=()=>unbeaten().length<S.hands[S.def].length;
+const dIn=p=>S.hands[p].length>0||S.deck.length>0;
+const dNext=p=>{for(let k=1;k<S.players.length;k++){const q=(p+k)%S.players.length;if(dIn(q))return q}return(p+1)%S.players.length};
+/* saves from before four players have no defender stored */
+const dFix=()=>{if(S.def==null)S.def=1-S.att;if(!S.ok)S.ok=S.players.map(()=>false)};
 
 function newDurak(){
-  const prev=S&&S.phase==='end'&&S.game==='durak'&&S.letters&&S.series==null?S:null;
-  const deck=shuffle([...SU].flatMap(s=>[...RK].map(r=>r+s))),hands=[deck.splice(0,6),deck.splice(0,6)],trump=deck[0][1];
+  const prev=S&&S.phase==='end'&&S.game==='durak'&&S.letters&&S.letters.length===S.players.length&&S.series==null?S:null;
+  const deck=shuffle([...SU].flatMap(s=>[...RK].map(r=>r+s))),hands=S.players.map(()=>deck.splice(0,6)),trump=deck[0][1],n=hands.length;
   let att;
-  if(prev)att=prev.loser>=0?1-prev.loser:prev.att;
-  else{const low=hands.map(h=>Math.min(99,...h.filter(c=>c[1]===trump).map(ORD)));att=low[0]===low[1]?rnd(2):low[0]<low[1]?0:1}
-  return{phase:'dplay',game:'durak',mid:rid(12),starter:att,att,deck,trump,trumpCard:deck[0],hands,table:[],take:false,wait:false,added:0,gone:0,
-    letters:prev?prev.letters.slice():[0,0],series:null,loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
+  if(prev)att=prev.loser>=0?(prev.loser+n-1)%n:prev.att;
+  else{const low=hands.map(h=>Math.min(99,...h.filter(c=>c[1]===trump).map(ORD)));const first=low.map((v,p)=>v===Math.min(...low)?p:-1).filter(p=>p>=0);att=first[rnd(first.length)]}
+  return{phase:'dplay',game:'durak',mid:rid(12),starter:att,att,def:(att+1)%n,ok:hands.map(()=>false),deck,trump,trumpCard:deck[0],hands,table:[],take:false,wait:false,added:0,gone:0,
+    letters:prev?prev.letters.slice():hands.map(()=>0),series:null,loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
 const devent=(t,o={})=>S.ev={n:S.ev.n+1,t,...o};
 function dRefill(order){for(const p of order)while(S.hands[p].length<6&&S.deck.length)S.hands[p].push(S.deck.pop())}
-function endRound(loser){S.loser=loser;S.phase='end';S.ready=[false,false];
+function endRound(loser){S.loser=loser;S.phase='end';S.ready=S.players.map(p=>!!p.bot);
   if(loser>=0){S.letters[loser]++;if(S.letters[loser]>=5){S.series=loser;S.pts=[S.letters[1],S.letters[0]];endMatch()}}}
 /* picker: who takes the table (null = beaten, discard it) */
 function resolveBout(picker){
-  const cards=tableCards().map(x=>x.c),att=S.att,def=1-att;
+  const cards=tableCards().map(x=>x.c),att=S.att,def=S.def,n=S.players.length;
   if(picker===null)S.gone+=cards.length;else S.hands[picker].push(...cards);
-  S.table=[];S.take=S.wait=false;S.added=0;
-  S.att=picker===null?def:1-picker;
-  dRefill([att,def]);
-  if(!S.deck.length&&S.hands.some(h=>!h.length)){const l=S.hands[0].length?0:S.hands[1].length?1:-1;endRound(l)}}
-const canAdd=()=>S.cheat?S.hands[S.att].length>0&&roomFor():roomFor()&&S.hands[S.att].some(c=>tableCards().some(x=>x.c[0]===c[0]));
-const nothingToAdd=()=>S.phase==='dplay'&&!S.cheat&&!S.wait&&S.table.length>0&&(S.take||!unbeaten().length)&&!canAdd();
+  S.table=[];S.take=S.wait=false;S.added=0;S.ok=S.players.map(()=>false);
+  dRefill([att,...S.players.map((x,k)=>(att+k)%n).filter(p=>p!==att&&p!==def),def]);
+  const has=S.players.map((x,k)=>k).filter(k=>S.hands[k].length);
+  if(!S.deck.length&&has.length<2){S.att=picker===null?def:att;endRound(has.length?has[0]:-1);return}
+  S.att=picker===null?(dIn(def)?def:dNext(def)):dNext(picker);S.def=dNext(S.att)}
+const canAdd=p=>p!==S.def&&S.hands[p].length>0&&roomFor()&&(S.cheat||S.hands[p].some(c=>tableCards().some(x=>x.c[0]===c[0])));
+const nothingToAdd=()=>S.phase==='dplay'&&!S.cheat&&!S.wait&&S.table.length>0&&(S.take||!unbeaten().length)&&!S.players.some((x,p)=>canAdd(p));
+/* the bout ends once everyone who may add cards is done */
+const allDone=()=>S.players.every((x,a)=>a===S.def||S.ok[a]||(S.cheat?a!==S.att&&!S.hands[a].length:!canAdd(a)));
 let autoKey='';
 function durakAuto(){if(role!=='host'||!nothingToAdd())return;const key=S.mid+':'+S.ev.n;if(autoKey===key)return;autoKey=key;
   setTimeout(()=>{if(!S||S.game!=='durak'||!nothingToAdd()||S.mid+':'+S.ev.n!==key)return;if(!conn){autoKey='';return}durakAct(S.att,{a:'ddone',k:tableCards().length})},1400)}
 function durakAct(p,m){
-  if(S.phase!=='dplay')return;
-  const att=S.att,def=1-att,hand=S.hands[p];
+  if(S.phase!=='dplay')return;dFix();
+  const att=S.att,def=S.def,hand=S.hands[p];
   if(m.a==='dforfeit'){devent('forfeit',{p});endRound(p);return push()}
   if(m.a==='dplay'){
     const at=hand.indexOf(m.c);if(at<0)return;
-    if(p===att){
-      if(S.wait||!roomFor())return;
+    if(p!==def){
+      if(S.wait||!roomFor()||!S.table.length&&p!==att)return;
       const bad=S.table.length>0&&!tableCards().some(x=>x.c[0]===m.c[0]);if(bad&&!S.cheat)return;
       S.table.push({a:{c:m.c,by:p,bad},d:null});if(S.take)S.added++;devent('attack',{p,c:m.c})}
     else if(m.pass){
-      if(!canPass(p,m.c))return;S.table.push({a:{c:m.c,by:p,bad:false},d:null});S.att=p;devent('pass',{p,c:m.c})}
+      if(!canPass(p,m.c))return;S.table.push({a:{c:m.c,by:p,bad:false},d:null});S.att=p;S.def=dNext(p);devent('pass',{p,c:m.c})}
     else{const t=S.table[m.target];if(S.take||!t||t.d)return;const bad=!beats(m.c,t.a.c,S.trump);if(bad&&!S.cheat)return;t.d={c:m.c,by:p,bad};devent('beat',{p,c:m.c})}
-    hand.splice(at,1)}
-  else if(m.a==='dtake'){if(p!==def||S.take||!unbeaten().length)return;S.take=true;devent('take',{p});if(!S.hands[att].length){devent('pickup',{p:def});resolveBout(def)}}
+    hand.splice(at,1);S.ok=S.players.map(()=>false)}
+  else if(m.a==='dtake'){if(p!==def||S.take||!unbeaten().length)return;S.take=true;S.ok=S.players.map(()=>false);devent('take',{p});if(S.players.every((x,a)=>a===def||!S.hands[a].length)){devent('pickup',{p:def});resolveBout(def)}}
   else if(m.a==='ddone'){
-    if(p!==att||S.wait||!S.table.length||m.k!==tableCards().length)return;
-    if(S.take){if(S.cheat&&S.added){S.wait=true;devent('wait',{p})}else{devent('pickup',{p:def});resolveBout(def)}}
-    else{if(unbeaten().length)return;devent('done',{p});resolveBout(null)}}
+    if(p===def||p!==att&&!hand.length||S.wait||!S.table.length||m.k!==tableCards().length||!S.take&&unbeaten().length)return;
+    S.ok[p]=true;
+    if(!allDone())devent('ok',{p});
+    else if(S.take){if(S.cheat&&S.added){S.wait=true;devent('wait',{p})}else{devent('pickup',{p:def});resolveBout(def)}}
+    else{devent('done',{p});resolveBout(null)}}
   else if(m.a==='dpickup'){if(p!==def||!S.wait)return;devent('pickup',{p});resolveBout(def)}
   else if(m.a==='dcall'){
     if(!S.cheat)return;const x=tableCards().find(x=>x.c===m.c&&x.by!==p);if(!x)return;
@@ -171498,14 +171510,14 @@ const face=(c,cls='',attr='',style='')=>{const s=c[1],r=c[0],court='JQK'.include
   return`<div class="pc ${s==='H'||s==='D'?'red':''} ${court?'court':''} ${r==='A'?'ace':''} ${cls}" data-id="${c}" ${attr} style="${style}"><span class="cn">${rankName(c)}<i>${SYM[s]}</i></span>${centre}<span class="cn low">${rankName(c)}<i>${SYM[s]}</i></span></div>`};
 const back=(id,style='')=>`<div class="pc back" data-id="${id}" style="${style}"></div>`;
 const word_=n=>`<div class="letters_">${[...'DURAK'].map((l,k)=>`<b class="${k<n?'on':''}">${l}</b>`).join('')}</div>`;
-function legal(i,c){if(i===S.att)return!S.wait&&roomFor()&&(!S.table.length||tableCards().some(x=>x.c[0]===c[0]));
+function legal(i,c){if(i!==S.def)return!S.wait&&roomFor()&&(S.table.length?tableCards().some(x=>x.c[0]===c[0]):i===S.att);
   return!S.take&&(unbeaten().some(k=>beats(c,S.table[k].a.c,S.trump))||canPass(i,c))}
 function dNo(c){sfx.no();const e=app.querySelector(`.hand [data-id="${c}"]`);e&&e.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(0)'}],{duration:220})}
 /* target: table index the card was dropped on; open: dropped on empty felt */
 function playCard(c,target=null,open=false){
   const i=myIdx();if(!S.hands[i].includes(c))return;
   const send_=o=>{D.sel=null;doAct({a:'dplay',c,...o})};
-  if(i===S.att)return !S.wait&&roomFor()&&(S.cheat||legal(i,c))?send_({}):dNo(c);
+  if(i!==S.def)return !S.wait&&roomFor()&&(S.cheat&&(S.table.length||i===S.att)||legal(i,c))?send_({}):dNo(c);
   if(S.take)return dNo(c);
   const un=unbeaten(),can=un.filter(k=>beats(c,S.table[k].a.c,S.trump));
   if(target!==null&&un.includes(target))return S.cheat||can.includes(target)?send_({target}):dNo(c);
@@ -171516,31 +171528,35 @@ function playCard(c,target=null,open=false){
   return S.cheat&&un.length?send_({target:un[0]}):dNo(c)}
 function durakView(){
   if(D.mid!==S.mid)D={mid:S.mid,sel:null,call:null,arm:false};
-  const i=myIdx(),o=1-i,iAtt=S.att===i,hand=S.hands[i],onT=tableCards();
+  dFix();const i=myIdx(),np=S.players.length,others=Array.from({length:np-1},(_,k)=>(i+1+k)%np),iAtt=S.att===i,isDef=S.def===i,hand=S.hands[i],onT=tableCards();
   if(D.sel&&!hand.includes(D.sel))D.sel=null;
-  if(D.call&&!onT.some(x=>x.c===D.call&&x.by===o))D.call=null;
+  if(D.call&&!onT.some(x=>x.c===D.call&&x.by!==i))D.call=null;
   const sorted_=hand.slice().sort((a,b)=>(a[1]===S.trump)-(b[1]===S.trump)||(a[1]===S.trump?0:SU.indexOf(a[1])-SU.indexOf(b[1]))||ORD(a)-ORD(b));
   const fan=(list,f)=>{const n=list.length,rows=n>11?[list.slice(0,Math.ceil(n/2)),list.slice(Math.ceil(n/2))]:[list];
     return rows.map(r=>{const m=r.length,ov=m>1?Math.max(6,Math.min(64,(Math.min(innerWidth,520)-80-62)/(m-1))):0;
       return`<div class="fan" style="--step:${ov}px">${r.map((c,k)=>f(c,k-(m-1)/2)).join('')}</div>`}).join('')};
-  const n=S.hands[o].length,opp=`<div class="fan opp" style="--step:${n>1?Math.min(26,200/(n-1)):0}px">${S.hands[o].map((_,k)=>back('o'+k,`rotate:${(k-(n-1)/2)*-3}deg`)).join('')}</div>`;
-  const status=S.wait?(iAtt?esc(S.players[o].name)+' is checking your cards…':'Check the cards, then pick up')
-    :nothingToAdd()?(S.take?(iAtt?'Nothing to add':'You are picking up…'):'No cards to add')
-    :S.take?(iAtt?'Add more cards, or finish':'You are picking up…')
-    :!S.table.length?(iAtt?'Your attack':esc(S.players[o].name)+' attacks')
-    :unbeaten().length?(iAtt?esc(S.players[o].name)+' is defending':'Beat it or take it'):(iAtt?'Add a card or finish':esc(S.players[o].name)+' may add more');
-  let h=`<div class="dk"><div class="seat${acting(o)?' active':''}"><span class="av">${S.players[o].av}</span><span>${esc(S.players[o].name)}${S.att===o?' ⚔\uFE0E':' 🛡\uFE0E'}</span>${word_(S.letters[o])}</div>${opp}`;
+  const room=np===2?200:np===3?100:96,role_=p=>S.att===p?' ⚔\uFE0E':S.def===p?' 🛡\uFE0E':'';
+  const foe=o=>{const n=S.hands[o].length;return`<div class="ocol"><div class="seat${acting(o)?' active':''}"><span class="av">${S.players[o].av}</span><span>${esc(S.players[o].name)}${role_(o)}</span>${word_(S.letters[o])}</div><div class="fan opp" id="fan${o}" style="--step:${n>1?Math.min(26,room/(n-1)):0}px">${S.hands[o].map((_,k)=>back('o'+o+'.'+k,`rotate:${(k-(n-1)/2)*-3}deg`)).join('')}</div></div>`};
+  const D_=esc(S.players[S.def].name),A_=esc(S.players[S.att].name);
+  const status=!dIn(i)?'You are out, safe!'
+    :S.wait?(isDef?'Check the cards, then pick up':D_+' is checking the cards…')
+    :nothingToAdd()?(S.take?(isDef?'You are picking up…':'Nothing to add'):'No cards to add')
+    :S.take?(isDef?'You are picking up…':S.ok[i]?'Waiting for the others…':'Add more cards, or finish')
+    :!S.table.length?(iAtt?'Your attack'+(np>2?' on '+D_:''):A_+' attacks'+(np>2&&!isDef?' '+D_:''))
+    :unbeaten().length?(isDef?'Beat it or take it':D_+' is defending')
+    :isDef?(np>2?'The others may add more':A_+' may add more'):S.ok[i]?'Waiting for the others…':'Add a card or finish';
+  let h=`<div class="dk sh sh${np}"><div class="foes">${others.map(foe).join('')}</div>`;
   h+=`<div class="felt" id="felt"><div class="piles"><div class="deck" id="deck">${S.deck.length?face(S.trumpCard,'trump','',''):`<span class="tsym ${'HD'.includes(S.trump)?'red':''}">${SYM[S.trump]}</span>`}${S.deck.length>1?'<div class="pc back stack"></div>':''}<em>${S.deck.length} · Trump <span class="${'HD'.includes(S.trump)?'red':''}">${SYM[S.trump]}</span></em></div><div class="disc" id="disc">${Array.from({length:Math.min(5,Math.ceil(S.gone/4))},(_,k)=>`<div class="pc back" style="rotate:${[-14,9,-4,17,-9][k]}deg"></div>`).join('')}</div></div>`;
   h+=`<div class="pairs">${S.table.map((t,k)=>{const c=(x,cls)=>face(x.c,cls+(D.call===x.c?' accused':'')+(x.c[1]===S.trump?' tr':''),`data-t="${k}" data-by="${x.by}"`);
     return`<div class="pair" data-t="${k}">${c(t.a,'att')}${t.d?c(t.d,'def'):''}</div>`}).join('')}</div></div>`;
   h+=`<div class="status">${status}</div><div class="dacts">`;
   if(D.call)h+=btn('Call cheat on '+cardName(D.call),()=>{const c=D.call;D.call=null;doAct({a:'dcall',c})},'danger')+btn('Cancel',()=>{D.call=null;wredraw()},'alt');
   else{
-    if(S.wait&&!iAtt)h+=btn('Pick up',()=>doAct({a:'dpickup'}),'pri');
-    else if(iAtt&&S.table.length&&!S.wait&&!nothingToAdd()&&(S.take||!unbeaten().length))h+=btn(S.take?'Done adding':'Done',()=>doAct({a:'ddone',k:onT.length}),'pri');
-    else if(!iAtt&&!S.take&&unbeaten().length){if(D.sel&&canPass(i,D.sel))h+=btn('Pass it on',()=>{const c=D.sel;D.sel=null;doAct({a:'dplay',c,pass:true})},'gold');if(D.sel&&canPass(i,D.sel)&&(S.cheat||unbeaten().some(k=>beats(D.sel,S.table[k].a.c,S.trump))))h+=btn(S.cheat?'Play on the card':'Beat with it',()=>{const c=D.sel,un=unbeaten();playCard(c,un.find(k=>beats(c,S.table[k].a.c,S.trump))??un[0])},'gold');h+=btn('Take',()=>doAct({a:'dtake'}),'pri')}}
+    if(S.wait&&isDef)h+=btn('Pick up',()=>doAct({a:'dpickup'}),'pri');
+    else if(!isDef&&(iAtt||hand.length)&&!S.ok[i]&&S.table.length&&!S.wait&&!nothingToAdd()&&(S.take||!unbeaten().length))h+=btn(S.take?'Done adding':'Done',()=>doAct({a:'ddone',k:onT.length}),'pri');
+    else if(isDef&&!S.take&&unbeaten().length){if(D.sel&&canPass(i,D.sel))h+=btn('Pass it on',()=>{const c=D.sel;D.sel=null;doAct({a:'dplay',c,pass:true})},'gold');if(D.sel&&canPass(i,D.sel)&&(S.cheat||unbeaten().some(k=>beats(D.sel,S.table[k].a.c,S.trump))))h+=btn(S.cheat?'Play on the card':'Beat with it',()=>{const c=D.sel,un=unbeaten();playCard(c,un.find(k=>beats(c,S.table[k].a.c,S.trump))??un[0])},'gold');h+=btn('Take',()=>doAct({a:'dtake'}),'pri')}}
   h+=`</div><div class="hand">${fan(sorted_,(c,x)=>face(c,(D.sel===c?'sel ':'')+(S.hints&&legal(i,c)?'hint ':'')+(c[1]===S.trump?'tr':''),'',`rotate:${x*Math.min(4,30/hand.length)}deg;translate:0 ${D.sel===c?-22:Math.abs(x)*Math.abs(x)*.9}px`))}</div>`;
-  h+=`<div class="seat mine${acting(i)?' active':''}"><span class="av">${S.players[i].av}</span><span>You${iAtt?' ⚔\uFE0E':' 🛡\uFE0E'}</span>${word_(S.letters[i])}</div>`;
+  h+=`<div class="seat mine${acting(i)?' active':''}"><span class="av">${S.players[i].av}</span><span>You${role_(i)}</span>${word_(S.letters[i])}</div>`;
   h+=btn(D.arm?'Tap again to give up':'Give up round',()=>{if(D.arm)doAct({a:'dforfeit'});else{D.arm=true;wredraw()}},'giveup');
   return h+'</div>'}
 function bindDurak(){
@@ -171551,7 +171567,7 @@ function bindDurak(){
     drop:(g,e)=>{const at=document.elementFromPoint(e.clientX,e.clientY),pair=at&&at.closest('.pair'),felt=at&&at.closest('.felt');
       if(felt){dropFrom={c,r:g.getBoundingClientRect()};playCard(c,pair?+pair.dataset.t:null,!pair)}}})});
   app.querySelectorAll('.pairs .pc').forEach(el=>el.onclick=()=>{const c=el.dataset.id,i=myIdx(),k=+el.dataset.t;
-    if(D.sel){if(i!==S.att&&!S.table[k].d)return playCard(D.sel,k);D.sel=null;sfx.tap();return render()}
+    if(D.sel){if(i===S.def&&!S.table[k].d)return playCard(D.sel,k);D.sel=null;sfx.tap();return render()}
     if(!S.cheat||+el.dataset.by===i)return;D.call=D.call===c?null:c;sfx.tap();render()});}
 
 let outside=null;
@@ -171584,7 +171600,7 @@ function impact(c){const e=app.querySelector(`.pairs [data-id="${c}"]`);if(!e)re
   if(tr)fxEl('flash gold','',450);if(navigator.vibrate)navigator.vibrate(tr?40:15)}
 function animateDurak(old){
   const ev=S.ev,id=S.mid+':'+ev.n,fresh__=dSeen!==id;dSeen=id;
-  const deck=app.querySelector('#deck')?.getBoundingClientRect(),oppR=app.querySelector('.fan.opp')?.getBoundingClientRect(),i=myIdx();
+  const deck=app.querySelector('#deck')?.getBoundingClientRect(),i=myIdx(),fanOf=p=>p!=null&&p!==i?app.querySelector('#fan'+p)?.getBoundingClientRect():null,oppR=fanOf(ev.p);
   if(still()){if(fresh__)ev.t==='call'?stamp(ev.ok?'CAUGHT!':'HONEST!','',ev.ok?'red':'blue'):0;return}
   const now=snapshot(),dealing=fresh__&&ev.t==='deal'&&!old.size,slow=fresh__&&ev.t==='call';
   const picker=ev.t==='call'?ev.picker:ev.t==='pickup'?ev.p:null;
@@ -171596,7 +171612,7 @@ function animateDurak(old){
     if(onTable){const from=dropFrom?.c===cid?dropFrom.r:oppR;if(from&&fresh__)fly(n.el,{left:from.left+from.width/2-25,top:from.top,width:50,height:72},{flip:dropFrom?.c!==cid,slam:true,dur:380})}
     else if(deck&&(picker===null||n.hand||dealing)){const delay=(dealing?450:slow?1500:260)+order++*85;fly(n.el,deck,{dur:430,delay,flip:n.hand,arc:30});drew=true;setTimeout(()=>sfx.flick(),delay)}}
   /* cards that left the table: to the discard pile, or into the other player's hand */
-  const dest=ev.t==='done'?app.querySelector('#disc')?.getBoundingClientRect():picker===1-i?oppR:null;
+  const dest=ev.t==='done'?app.querySelector('#disc')?.getBoundingClientRect():fanOf(picker);
   if(dest&&fresh__){let k=0;for(const[cid,was]of old)if(!now.has(cid)&&was.el.closest('.pairs'))ghostTo(was,dest,(slow?650:0)+k++*60,slow?950:520)}
   const landed=dropFrom;dropFrom=null;
   if(!fresh__)return;
@@ -171612,11 +171628,11 @@ function animateDurak(old){
       burst(innerWidth/2,innerHeight*.4,50,ev.ok?'#e53e3e':'#48bb78',190);setTimeout(sfx.sweep,500)},350)}}
 function durakEnd(){
   const i=myIdx(),l=S.loser,series=S.series!=null;
-  const title=series?(S.series===i?'You are the DURAK':esc(S.players[1-i].name)+' is the DURAK'):l<0?'Draw':l===i?'You lost the round':'You win the round';
+  const title=series?(S.series===i?'You are the DURAK':esc(S.players[S.series].name)+' is the DURAK'):l<0?'Draw':l===i?'You lost the round':S.players.length>2?esc(S.players[l].name)+' lost the round':'You win the round';
   let h=`<div class="dk dend"><div class="big ${l===i?'lose':'win'}">${l<0?'🤝':l===i?'🤡':'👑'}</div><h2>${title}</h2>`;
-  h+=[i,1-i].map(p=>`<div class="seat"><span class="av">${S.players[p].av}</span><span>${esc(S.players[p].name)}</span>${word_(S.letters[p])}</div>`).join('');
+  h+=S.players.map((x,k)=>(i+k)%S.players.length).map(p=>`<div class="seat"><span class="av">${S.players[p].av}</span><span>${esc(S.players[p].name)}</span>${word_(S.letters[p])}</div>`).join('');
   if(series)h+=record();
-  h+=btn(S.ready[i]?'Waiting for partner…':series?'New series':'Next round',()=>doAct({a:'rematch'}),'pri',S.ready[i]);
+  h+=btn(S.ready[i]?(S.players.length>2?'Waiting for the others…':'Waiting for partner…'):series?'New series':'Next round',()=>doAct({a:'rematch'}),'pri',S.ready[i]);
   return h+btn('Change game',()=>doAct({a:'lobby'}))+btn('Leave',()=>{LS.set('save',null);quit()},'alt')+'</div>'}
 function durakEndFx(){const id=S.mid+':end';if(dSeen===id)return;dSeen=id;const i=myIdx(),e=S.ev;
   if(e.t!=='call')return durakFinale(i);
@@ -171629,7 +171645,10 @@ function durakFinale(i){
   if(!lose&&S.series!=null)confetti()}
 
 /* ---------- network ---------- */
-function send(m){if(conn&&conn.open)try{conn.send(m)}catch(e){}}
+/* conn is the partner in seat 2; X holds the third and fourth player, by player id */
+const X=new Map(),seatOf=pid=>S.players.findIndex(p=>p.pid===pid),humans=()=>S.players.filter(p=>!p.bot);
+const MANY=['schocken','shithead','uno','durak','duel','board','word'],seats=()=>MANY.includes(S.game||'duel')?4:2;
+function send(m){for(const c of [conn,...[...X.values()].map(x=>x.c)])if(c&&c.open)try{c.send(m)}catch(e){}}
 function sendHistory(){for(let k=0;k<history_.length;k+=60)send({t:'h',h:history_.slice(k,k+60)})}
 function banner(t){const b=$('#banner');b.style.display=t?'block':'none';b.textContent=t||''}
 const opts=()=>window.PEER_OPTS||{};
@@ -171646,23 +171665,33 @@ function openHost(){
   peer.on('connection',c=>{
     c.on('data',m=>{
       if(m.t==='hello'){
-        const other=S.players[1];
-        if(other&&other.pid!==m.pid&&conn&&conn.open&&conn!==c&&Date.now()-lastSeen<5000){c.send({t:'full'});return}
+        const pid=String(m.pid),who={pid,name:String(m.name).slice(0,14),av:AV.includes(m.av)?m.av:AV[0]},other=S.players[1],at=seatOf(pid);
+        const alive=conn&&conn.open&&conn!==c&&Date.now()-lastSeen<5000;
+        const extra=other&&!other.bot&&other.pid!==pid&&pid!==S.players[0].pid&&(at>1&&!S.players[at].bot||S.phase==='lobby'&&alive&&humans().length<seats());
+        if(extra){
+          if(at<0)S.players.push(who);else S.players[at]=who;
+          const old=X.get(pid);if(old&&old.c!==c)old.c.close();
+          c.pid=pid;X.set(pid,{c,seen:Date.now()});banner('');sendHistory();push();return}
+        if(other&&other.pid!==pid&&(alive||humans().length>2)){c.send({t:'full'});return}
         if(conn&&conn!==c)conn.close();
-        conn=c;lastSeen=Date.now();
-        S.players[1]={pid:String(m.pid),name:String(m.name).slice(0,14),av:AV.includes(m.av)?m.av:AV[0]};
+        c.pid=pid;conn=c;lastSeen=Date.now();X.delete(pid);
+        S.players[1]=who;
         banner('');resume();sendHistory();push();return}
-      if(c!==conn)return;lastSeen=Date.now();
-      if(m.t==='h'){merge(m.h);render()}else if(m.t==='cancel'){if(running())cancelMatch()}else if(m.t==='act')act(1,m)});
-    c.on('close',()=>{if(c===conn)lost()})});
+      let by=1;
+      if(c===conn)lastSeen=Date.now();else{const x=X.get(c.pid);if(!x||x.c!==c)return;x.seen=Date.now();by=seatOf(c.pid);if(by<0)return}
+      if(m.t==='h'){merge(m.h);render()}else if(m.t==='cancel'){if(running())cancelMatch()}else if(m.t==='act')act(by,m)});
+    c.on('close',()=>{if(c===conn)lost();else lostExtra(c)})});
   peer.on('disconnected',()=>{if(me_===peer&&!me_.destroyed)setTimeout(()=>{if(me_===peer)try{me_.reconnect()}catch(e){}},1500)});
   peer.on('error',e=>{if(me_!==peer)return;
     if(e.type==='unavailable-id'){banner('Reopening your room…');peer.destroy();setTimeout(openHost,3000)}
     else if(!peer.open){banner('Cannot reach the connection service. Retrying…');peer.destroy();setTimeout(openHost,3000)}})}
 function resume(){if(S.pausedLeft!==undefined){const l=S.pausedLeft;delete S.pausedLeft;
   if(TIMED.includes(S.phase)){deadline=Date.now()+l;arm();if(S.phase==='clue'&&S.buzz.some(x=>x!==null))resolveBuzz()}}}
+function lostExtra(c){const x=X.get(c.pid);if(!x||x.c!==c)return;X.delete(c.pid);const at=seatOf(c.pid);if(at<0)return;
+  if(S.phase==='lobby'){S.players.splice(at,1);push()}else banner(S.players[at].name+' disconnected. Waiting…')}
 function lost(){conn=null;
-  if(role==='host'){if(S.phase==='lobby'){S.players.length=1;render(true);return}
+  if(role==='host'){if(S.phase==='lobby'){S.players=S.players.filter((p,k)=>k===0||X.has(p.pid));
+      const next=S.players[1];if(next){conn=X.get(next.pid).c;lastSeen=Date.now();X.delete(next.pid);push()}else render(true);return}
     if(S.pausedLeft===undefined&&TIMED.includes(S.phase)){S.pausedLeft=Math.max(1000,deadline-Date.now());clearTimeout(hostTimer);clearTimeout(buzzTimer)}
     banner('Partner disconnected. Game paused, waiting…')}
   else{banner('Connection lost. Reconnecting…');deadline=0;setTimeout(dial,1500)}}
@@ -171679,14 +171708,16 @@ function dial(){if(role!=='guest'||(conn&&conn.open)||!peer||peer.destroyed||!pe
   c.on('open',()=>{clearTimeout(to);if(owner!==peer)return;conn=c;lastSeen=Date.now();banner('');qkey='';send({t:'hello',pid:me.pid,name:me.name,av:me.av});sendHistory()});
   c.on('data',m=>{if(c!==conn)return;lastSeen=Date.now();
     if(m.t==='h'){merge(m.h);if(S)render();return}
-    if(m.t==='full'){joinErr='This room already has two players.';quit();return}
+    if(m.t==='full'){joinErr='This room is full or the match has already started.';quit();return}
     if(m.t==='state'){S=m.s;merge(m.h);if(TIMED.includes(S.phase)){const k=S.mid+':'+S.step;if(k!==qkey){qkey=k;deadline=Date.now()+m.left;(S.phase==='intro'?[]:S.game==='board'?[S.clue]:S.qs).forEach(x=>seen.add(hash(x.q)));saveSeen()}}onState()}});
   c.on('close',()=>{if(c===conn)lost()})}
-setInterval(()=>{if(!conn||conn.fake)return;send({t:'ping'});if(Date.now()-lastSeen>9000){const c=conn;conn=null;try{c.close()}catch(e){}lost()}},2000);
+setInterval(()=>{if(conn&&conn.fake||!conn&&!X.size)return;send({t:'ping'});
+  for(const x of [...X.values()])if(Date.now()-x.seen>9000){lostExtra(x.c);try{x.c.close()}catch(e){}}
+  if(conn&&Date.now()-lastSeen>9000){const c=conn;conn=null;try{c.close()}catch(e){}lost()}},2000);
 /* keep trying: a single dropped retry must not leave the guest stuck on "Reconnecting" */
 setInterval(()=>{if(role==='guest'&&!(conn&&conn.open)&&Date.now()-dialing>9000)dial()},2000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();lastSeen=Date.now();if(peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()}});
-function quit(){clearTimeout(hostTimer);clearTimeout(buzzTimer);qkey='';joined=1;lastScore='';const p=peer;role=null;conn=null;peer=null;S=null;online=false;banner('');p&&p.destroy();render(true)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();lastSeen=Date.now();X.forEach(x=>x.seen=Date.now());if(peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()}});
+function quit(){clearTimeout(hostTimer);clearTimeout(buzzTimer);qkey='';joined=1;lastScore='';const p=peer;role=null;conn=null;X.clear();peer=null;S=null;online=false;banner('');p&&p.destroy();render(true)}
 
 /* ---------- Shithead ---------- */
 const HR='23456789TJQKA',hv=r=>HR.indexOf(r)+2,label=r=>r==='T'?'10':r;
@@ -171698,19 +171729,25 @@ const hNeed=()=>{const t=topRank();return!t||t==='3'||t==='2'?'Anything goes':t=
 const source=p=>S.hands[p].length?'hand':S.up[p].some(Boolean)?'up':'down';
 const hList=p=>source(p)==='hand'?S.hands[p]:source(p)==='up'?S.up[p].filter(Boolean):[];
 function newShit(){
-  const deck=shuffle([...SU].flatMap(s=>[...HR].map(r=>r+s))),take=()=>deck.splice(0,3);
-  const down=[take(),take()],up=[take(),take()],hands=[take(),take()];
-  return{phase:'hsetup',game:'shithead',mid:rid(12),deck,down,up,hands,pile:[],gone:0,turn:0,done:[false,false],loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
+  const deck=shuffle([...SU].flatMap(s=>[...HR].map(r=>r+s))),take=()=>deck.splice(0,3),each=()=>S.players.map(take);
+  const down=each(),up=each(),hands=each();
+  return{phase:'hsetup',game:'shithead',mid:rid(12),deck,down,up,hands,pile:[],gone:0,turn:0,done:S.players.map(()=>false),out:[],lastBy:0,loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
 function hStart(){const low=S.hands.map(h=>Math.min(99,...h.filter(c=>c[0]!=='2'&&c[0]!=='3').map(c=>hv(c[0]))));
-  S.turn=low[0]===low[1]?rnd(2):low[0]<low[1]?0:1;S.phase='hplay';devent('start',{p:S.turn})}
+  const first=low.map((v,p)=>v===Math.min(...low)?p:-1).filter(p=>p>=0);S.turn=first[rnd(first.length)];S.phase='hplay';devent('start',{p:S.turn})}
 const hDraw=p=>{while(S.hands[p].length<3&&S.deck.length)S.hands[p].push(S.deck.pop())};
+const hLeft=p=>S.hands[p].length>0||S.up[p].some(Boolean)||S.down[p].some(Boolean);
+const hNext=p=>{for(let k=1;k<S.players.length;k++){const q=(p+k)%S.players.length;if(hLeft(q))return q}return p};
+const hPts=l=>[l===1?1:0,l===0?1:0];
+const isBot=p=>!!S.players[p].bot||!!S.solo&&p===1;
 function hAfter(p,cards){
   const run=ranksOf(S.pile),n=run.length,four=n>=4&&run.slice(-4).every(r=>r===run[n-1]),burn=cards[0][0]==='T'||four;
   S.lastPlay=cards.slice();if(burn){const burnt=S.pile.slice();S.gone+=burnt.length;S.pile=[];devent('burn',{p,four,cards,burnt})}else devent('play',{p,cards});
   hDraw(p);
-  if(!S.hands[p].length&&!S.up[p].some(Boolean)&&!S.down[p].some(Boolean)){S.loser=1-p;S.pts=[p===0?1:0,p===1?1:0];endMatch();return}
-  if(!burn)S.turn=1-p}
-function hTake(p,extra,why){const got=S.pile.concat(extra);S.hands[p].push(...got);S.pile=[];S.turn=1-p;devent('pickup',{p,why,count:got.length})}
+  S.lastBy=p;
+  if(!hLeft(p)){(S.out||(S.out=[])).push(p);const still=S.players.map((x,k)=>k).filter(hLeft);
+    if(still.length<2){S.loser=still[0];S.pts=hPts(S.loser);endMatch();return}}
+  if(!burn||!hLeft(p))S.turn=hNext(p)}
+function hTake(p,extra,why){const got=S.pile.concat(extra);S.hands[p].push(...got);S.pile=[];S.turn=hNext(p);devent('pickup',{p,why,count:got.length})}
 function shitAct(p,m){
   if(S.phase==='hsetup'){
     if(S.done[p])return;
@@ -171718,7 +171755,7 @@ function shitAct(p,m){
     else if(m.a==='hready'){S.done[p]=true;devent('ready',{p});if(S.done.every(Boolean))hStart()}
     else return;return push()}
   if(S.phase!=='hplay')return;
-  if(m.a==='hforfeit'){S.loser=p;S.pts=[p===1?1:0,p===0?1:0];S.forfeit=p;endMatch();return push()}
+  if(m.a==='hforfeit'){if(!hLeft(p))return;S.loser=p;S.pts=hPts(p);S.forfeit=p;endMatch();return push()}
   if(p!==S.turn)return;
   if(m.a==='hplay'){
     const src=source(p),list=hList(p),cards=m.cards;
@@ -171741,23 +171778,26 @@ function fanRows(list,f){const n=list.length,rows=n>11?Array.from({length:Math.c
   return rows.map(r=>{const m=r.length,ov=m>1?Math.max(6,Math.min(64,(Math.min(innerWidth,520)-80-62)/(m-1))):0;return`<div class="fan" style="--step:${ov}px">${r.map((c,k)=>f(c,k-(m-1)/2)).join('')}</div>`}).join('')}
 function spots(p,mine){const src=source(p),my=mine&&S.phase==='hplay'&&S.turn===p;
   return`<div class="spots ${mine?'mine':'theirs'}">${[0,1,2].map(k=>{const d=S.down[p][k],u=S.up[p][k];
-    return`<div class="spot">${d?back((mine?'md':'od')+k):''}${u?face(u,(mine&&H.sel===u?'sel ':'')+(mine&&(S.phase==='hsetup'||my&&src==='up')?'live':''),mine?'data-up="1"':''):''}${mine&&!u&&d&&my&&src==='down'?`<button class="flip${H.sel==='d'+k?' on':''}" data-d="${k}">${H.sel==='d'+k?'Flip':''}</button>`:''}</div>`}).join('')}</div>`}
+    return`<div class="spot">${d?back((mine?'md':'od'+p+'.')+k):''}${u?face(u,(mine&&H.sel===u?'sel ':'')+(mine&&(S.phase==='hsetup'||my&&src==='up')?'live':''),mine?'data-up="1"':''):''}${mine&&!u&&d&&my&&src==='down'?`<button class="flip${H.sel==='d'+k?' on':''}" data-d="${k}">${H.sel==='d'+k?'Flip':''}</button>`:''}</div>`}).join('')}</div>`}
 function shitView(){
   if(H.mid!==S.mid)H={mid:S.mid,sel:null,many:null,arm:false};
-  const i=myIdx(),o=1-i,setup=S.phase==='hsetup',my=!setup&&S.turn===i,hand=S.hands[i].slice().sort((a,b)=>hv(a[0])-hv(b[0]));
+  const i=myIdx(),np=S.players.length,others=Array.from({length:np-1},(_,k)=>(i+1+k)%np),setup=S.phase==='hsetup',my=!setup&&S.turn===i,hand=S.hands[i].slice().sort((a,b)=>hv(a[0])-hv(b[0]));
   if(H.sel&&H.sel[0]!=='d'&&!hand.includes(H.sel)&&!S.up[i].includes(H.sel))H.sel=null;
   if(H.many&&!(my&&hList(i).includes(H.many)))H.many=null;
-  const n=S.hands[o].length,who=(p,cls,t)=>`<div class="seat ${cls}${acting(p)?' active':''}"><span class="av">${S.players[p].av}</span><span>${t}</span><b class="cnt">${S.hands[p].length} in hand</b></div>`;
-  let h=`<div class="dk">${who(o,'',esc(S.players[o].name))}<div class="fan opp" style="--step:${n>1?Math.min(24,220/(n-1)):0}px">${S.hands[o].map((_,k)=>back('o'+k)).join('')}</div>${spots(o,false)}`;
+  const who=(p,cls,t)=>`<div class="seat ${cls}${(setup?!S.done[p]:S.turn===p)?' active':''}"><span class="av">${S.players[p].av}</span><span>${t}</span><b class="cnt">${!setup&&!hLeft(p)?'Out':S.hands[p].length+(np>2?'':' in hand')}</b></div>`;
+  const room=np===2?220:np===3?100:96;
+  const foe=o=>{const n=S.hands[o].length;return`<div class="ocol">${who(o,'',esc(S.players[o].name))}<div class="fan opp" id="fan${o}" style="--step:${n>1?Math.min(24,room/(n-1)):0}px">${S.hands[o].map((_,k)=>back('o'+o+'.'+k)).join('')}</div>${spots(o,false)}</div>`};
+  let h=`<div class="dk sh sh${np}"><div class="foes">${others.map(foe).join('')}</div>`;
   const run=ranksOf(S.pile),shown=S.pile.slice(-4),from=S.pile.length-shown.length;
   h+=`<div class="felt" id="felt"><div class="deck" id="deck">${S.deck.length?'<div class="pc back stack"></div>':''}<em>${S.deck.length} left</em></div><div class="pile" id="pile">${shown.map((c,k)=>{const as=run[from+k],st=`rotate:${((c.charCodeAt(0)*7+c.charCodeAt(1)*13)%17)-8}deg;translate:${(k-shown.length+1)*11}px 0`;
     if(c[0]==='3'&&as!=='3'){const under=S.pile.slice(0,from+k).reverse().find(x=>x[0]===as);return faceAs(c,as+(under?under[1]:c[1]),'window','',st)}return face(c,'','',st)}).join('')||'<span class="empty">Empty</span>'}</div><div class="disc" id="disc">${S.gone?`<span>🔥 ${S.gone}</span>`:''}</div></div>`;
-  h+=`<div class="status">${setup?(S.done[i]?'Waiting for '+esc(S.players[o].name)+'…':'Swap hand and face-up cards, then ready'):my?(source(i)==='down'?'Flip a face-down card':'Your turn: '+hNeed()):esc(S.players[o].name)+': '+hNeed()}</div><div class="dacts">`;
+  const waits=S.players.filter((x,p)=>!S.done[p]).map(x=>esc(x.name)).join(', ');
+  h+=`<div class="status">${setup?(S.done[i]?'Waiting for '+waits+'…':'Swap hand and face-up cards, then ready'):!hLeft(i)?'You are out, safe! '+esc(S.players[S.turn].name)+' is playing':my?(source(i)==='down'?'Flip a face-down card':'Your turn: '+hNeed()):esc(S.players[S.turn].name)+': '+hNeed()}</div><div class="dacts">`;
   if(setup&&!S.done[i])h+=btn('Ready',()=>{H.sel=null;doAct({a:'hready'})},'pri');
   else if(my&&S.pile.length)h+=btn('Pick up '+S.pile.length,()=>{H.sel=null;doAct({a:'hpickup'})},'pri');
   h+=`</div>${spots(i,true)}<div class="hand">${fanRows(hand,(c,x)=>face(c,(H.sel===c?'sel':''),'',`rotate:${x*Math.min(4,30/hand.length)}deg;translate:0 ${H.sel===c?-20:x*x*.9}px`))}</div>`;
   h+=who(i,'mine','You');
-  if(!setup)h+=btn(H.arm?'Tap again to give up':'Give up',()=>{if(H.arm)doAct({a:'hforfeit'});else{H.arm=true;wredraw()}},'giveup');
+  if(!setup&&hLeft(i))h+=btn(H.arm?'Tap again to give up':'Give up',()=>{if(H.arm)doAct({a:'hforfeit'});else{H.arm=true;wredraw()}},'giveup');
   if(H.many){const k=hList(i).filter(x=>x[0]===H.many[0]).length;
     h+=`<div class="sheet"><div><h3>Play how many ${label(H.many[0])}s?</h3>${Array.from({length:k},(_,n)=>btn(n+1===k&&k>1?'All '+k:''+(n+1),()=>hMany(n+1),'gold')).join('')}${btn('Cancel',()=>{H.many=H.sel=null;wredraw()},'alt')}</div></div>`}
   return h+'</div>'}
@@ -171772,9 +171812,9 @@ function bindShit(){
     drop:(g,e)=>{const at=document.elementFromPoint(e.clientX,e.clientY);if(!setup&&at&&at.closest('.felt')&&hList(i).includes(c)){dropFrom={c,r:g.getBoundingClientRect()};H.sel=c;hChoose(c)}}})});
   app.querySelectorAll('.flip').forEach(b=>b.onclick=()=>{const k=+b.dataset.d;if(H.sel==='d'+k){H.sel=null;return doAct({a:'hflip',i:k})}H.sel='d'+k;sfx.lift();render()})}
 function animateShit(old){
-  const ev=S.ev,id=S.mid+':'+ev.n,fresh=dSeen!==id;dSeen=id;const i=myIdx();
+  const ev=S.ev,np=S.players.length,id=S.mid+':'+ev.n,fresh=dSeen!==id;dSeen=id;const i=myIdx();
   if(still()||!fresh){dropFrom=null;return}
-  const R=s=>app.querySelector(s)?.getBoundingClientRect(),deck=R('#deck'),opp=R('.fan.opp'),pile=R('#pile'),now=snapshot();let order=0;
+  const R=s=>app.querySelector(s)?.getBoundingClientRect(),deck=R('#deck'),opp=ev.p!=null&&ev.p!==i?R('#fan'+ev.p):null,pile=R('#pile'),now=snapshot();let order=0;
   for(const[cid,n]of now){const was=old.get(cid);if(n.el.classList.contains('stack'))continue;
     if(was){fly(n.el,dropFrom?.c===cid?dropFrom.r:was.r,{dur:340,slam:!!n.el.closest('.pile')&&!old.get(cid).el.closest('.pile'),arc:30});continue}
     if(n.el.closest('.pile')){if(opp)fly(n.el,opp,{flip:true,slam:true,dur:400,delay:order++*90})}
@@ -171782,6 +171822,7 @@ function animateShit(old){
     else if(deck){const delay=(ev.t==='deal'?200:220)+order++*70;fly(n.el,deck,{dur:400,delay,flip:n.hand});setTimeout(()=>sfx.flick(),delay)}}
   dropFrom=null;
   const cx=pile?pile.left+pile.width/2:innerWidth/2,cy=pile?pile.top+pile.height/2:innerHeight/2,name=p=>p===i?'You':esc(S.players[p].name);
+  if(np>2&&S.phase==='hplay'&&(ev.t==='play'||ev.t==='burn')&&!hLeft(ev.p))setTimeout(()=>stamp(name(ev.p)+(ev.p===i?' are':' is')+' out','Safe!','gold',1300),900);
   if(ev.t==='deal')sfx.riffle();
   else if(ev.t==='start'){sfx.gold();stamp(ev.p===i?'You start':esc(S.players[ev.p].name)+' starts','','gold',1300)}
   else if(ev.t==='swap')sfx.flick();
@@ -171793,10 +171834,10 @@ function animateShit(old){
   else if(ev.t==='pickup'){sfx.sweep();setTimeout(sfx.boom,150);stamp(name(ev.p)+(ev.p===i?' pick':' picks')+' up',ev.why==='flip'?'The face-down card did not fit':ev.count+' cards','red',1400);
     if(ev.p!==i&&opp&&pile){let k=0;for(const[cid,was]of old)if(was.el.closest('.pile'))ghostTo(was,opp,k++*60,500)}}}
 let hShown='',hWait='';
-function shitLast(){const i=myIdx(),w=1-S.loser,cards=S.lastPlay;
+function shitLast(){const i=myIdx(),w=S.lastBy,cards=S.lastPlay;
   return`<div class="dk hlast"><h2>${w===i?'Your last card':esc(S.players[w].name)+'’s last card'+(cards.length>1?'s':'')}</h2><div class="lastcards">${cards.map(c=>face(c,'','','')).join('')}</div></div>`}
 function shitEnd(){const i=myIdx(),lose=S.loser===i;
-  return`<div class="dk dend"><div class="big">${lose?'💩':'👑'}</div><h2>${lose?'You are the Shithead':esc(S.players[S.loser].name)+' is the Shithead'}</h2><p class="drink">🍺 ${lose?'Drink up!':esc(S.players[S.loser].name)+' drinks'}</p>${record()}${btn(S.ready[i]?'Waiting for partner…':'Rematch',()=>doAct({a:'rematch'}),'pri',S.ready[i])}${btn('Change game',()=>doAct({a:'lobby'}))}${btn('Leave',()=>{LS.set('save',null);quit()},'alt')}</div>`}
+  return`<div class="dk dend"><div class="big">${lose?'💩':'👑'}</div><h2>${lose?'You are the Shithead':esc(S.players[S.loser].name)+' is the Shithead'}</h2><p class="drink">🍺 ${lose?'Drink up!':esc(S.players[S.loser].name)+' drinks'}</p>${record()}${btn(S.ready[i]?(S.players.length>2?'Waiting for the others…':'Waiting for partner…'):'Rematch',()=>doAct({a:'rematch'}),'pri',S.ready[i])}${btn('Change game',()=>doAct({a:'lobby'}))}${btn('Leave',()=>{LS.set('save',null);quit()},'alt')}</div>`}
 
 /* ---------- Schocken ---------- */
 const d3=()=>1+rnd(6);
@@ -171875,7 +171916,7 @@ function schockView(){
     <div class="tray" id="tray${p}">${lidPile(S.lids[p],'lids'+p)}<div class="dice">${[0,1,2].map(k=>die(!rolled||hide[k]?0:shown[k],(S.lock[p][k]?'locked ':'')+(mine&&C.keep.includes(k)?'keep':''),mine&&my&&rolled&&S.rolls[p]<S.max&&!S.lock[p][k]?`data-k="${k}"`:'disabled')).join('')}</div>
     <small>${out?'Out of this half':rolled?(covered?'Under the cup':sRank(shown).name)+' · roll '+S.rolls[p]:'&nbsp;'}</small></div></div>`};
   const others=Array.from({length:n-1},(_,k)=>(i+1+k)%n);
-  let h=`<div class="dk sk${n>2?' many':''}"><div class="opps">${others.map(row).join('')}</div><div class="felt mid"><div class="cup" id="cup"></div><div class="stockbox"><em>${S.final?'Final':'Half '+S.half}</em>${lidPile(S.stock,'stock')}</div></div>`;
+  let h=`<div class="dk sk${n>2?' many':''}"><div class="opps" style="--cols:${n-1}">${others.map(row).join('')}</div><div class="felt mid"><div class="cup" id="cup"></div><div class="stockbox"><em>${S.final?'Final':'Half '+S.half}</em>${lidPile(S.stock,'stock')}</div></div>`;
   if(S.last&&S.rolls.every(x=>!x)){const L=S.last;h+=`<div class="result">${L.order.map(p=>`<div class="${L.lose===p?'lost':L.win===p?'won':''}"><span>${name(p)}</span><span class="mini">${L.dice[p].map(v=>die(v,'sm','disabled')).join('')}</span><b>${L.names[p]}</b></div>`).join('')}</div>`}
   h+=`<div class="status">${my?(S.rolls[i]?'Keep dice by tapping them':S.starter===i?'Your round: up to 3 rolls':'Your turn: up to '+S.max+' rolls'):esc(S.players[S.turn].name)+' is rolling…'}</div>${row(i)}<div class="dacts">`;
   if(my){const r=S.rolls[i],sixes=sSixes(d[i],S.lock[i]).length;
@@ -171918,7 +171959,7 @@ function animateSchock(){
     if(ev.t==='half')setTimeout(()=>{sfx.lose();stamp(S.half>2?'FINAL!':'Half lost',who+' lost the half',L.lose===i?'red':'gold',1800)},1900)}}
 function schockEnd(){const i=myIdx(),lose=S.loser===i;
   return`<div class="dk dend"><div class="big">${lose?'🍺':'👑'}</div><h2>${lose?'You lose the game':S.players.length>2?esc(S.players[S.loser].name)+' loses the game':'You win the game'}</h2><p class="drink">${lose?'This round is on you':esc(S.players[S.loser].name)+' buys the next round'}</p>${record()}${btn(S.ready[i]?'Waiting for partner…':'Rematch',()=>doAct({a:'rematch'}),'pri',S.ready[i])}${btn('Change game',()=>doAct({a:'lobby'}))}${btn('Leave',()=>{LS.set('save',null);quit()},'alt')}</div>`}
-function endFx(){const id=S.mid+':end';if(dSeen===id)return;dSeen=id;const lose=S.loser===myIdx();
+function endFx(){const id=S.mid+':end';if(dSeen===id)return;dSeen=id;const lose=S.game==='uno'?S.winner!==myIdx():S.loser===myIdx();
   sfx.boom();setTimeout(lose?sfx.lose:sfx.win,350);stamp(S.game==='shithead'?(lose?'SHITHEAD!':'WIN!'):lose?'PROST!':'WIN!','',lose?'red':'gold',1800);if(!lose)confetti()}
 
 let hOut=null;
@@ -171934,24 +171975,27 @@ const uFits=(c,p)=>c[0]==='w'?(c[1]!=='F'||!S.hands[p].some(x=>x[0]===S.color)):
 function newUno(){
   const deck=[];for(const k of 'rygb'){deck.push(k+'0a');for(const v of '123456789SRD')deck.push(k+v+'a',k+v+'b')}
   for(const x of 'abcd')deck.push('wW'+x,'wF'+x);shuffle(deck);
-  const hands=[deck.splice(0,7),deck.splice(0,7)],first=deck.splice(deck.findIndex(c=>/\d/.test(c[1])),1)[0],turn=rnd(2);
-  return{phase:'uplay',game:'uno',mid:rid(12),deck,disc:[first],hands,color:first[0],turn,drawn:null,open:null,called:[false,false],loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
+  const hands=S.players.map(()=>deck.splice(0,7)),first=deck.splice(deck.findIndex(c=>/\d/.test(c[1])),1)[0],turn=rnd(hands.length);
+  return{phase:'uplay',game:'uno',mid:rid(12),deck,disc:[first],hands,color:first[0],turn,dir:1,drawn:null,open:null,called:hands.map(()=>false),winner:null,loser:null,pts:[0,0],ready:[false,false],marks:[[],[]],ev:{n:1,t:'deal'}}}
 function uDraw(p,n){let got=0;for(;got<n;got++){if(!S.deck.length){if(S.disc.length<2)break;const t=S.disc.pop();S.deck=shuffle(S.disc);S.disc=[t]}S.hands[p].push(S.deck.pop())}if(S.hands[p].length>1)S.called[p]=false;return got}
+const uNext=(p,k=1)=>{const n=S.players.length;return((p+(S.dir||1)*k)%n+n)%n};
+const uWin=w=>{S.winner=w;S.loser=w===0?1:w===1?0:null;S.pts=[w===0?1:0,w===1?1:0];endMatch();push()};
 function unoAct(p,m){
-  if(S.phase!=='uplay')return;const o=1-p;
-  if(m.a==='uforfeit'){S.loser=S.forfeit=p;S.pts=[p===1?1:0,p===0?1:0];endMatch();return push()}
+  if(S.phase!=='uplay')return;const o=uNext(p),n=S.players.length;
+  if(m.a==='uforfeit'){S.forfeit=p;const rest=S.players.map((x,k)=>k).filter(k=>k!==p);return uWin(rest.sort((a,b)=>S.hands[a].length-S.hands[b].length)[0])}
   if(m.a==='ucall'){if(S.hands[p].length>2||S.called[p]||!(S.open===p||p===S.turn))return;S.called[p]=true;if(S.open===p)S.open=null;devent('call',{p});return push()}
-  if(m.a==='ucatch'){if(S.open!==o)return;S.open=null;uDraw(o,2);devent('catch',{p:o});return push()}
+  if(m.a==='ucatch'){const q=S.open;if(q==null||q===p)return;S.open=null;uDraw(q,2);devent('catch',{p:q});return push()}
   if(p!==S.turn)return;
-  if(S.open===o)S.open=null;
+  if(S.open!=null&&S.open!==p)S.open=null;
   if(m.a==='uplay'){
     const c=m.c;if(!S.hands[p].includes(c)||(S.drawn&&c!==S.drawn)||!uFits(c,p))return;
     if(c[0]==='w'&&!'rygb'.includes(m.color||'?'))return;
     S.hands[p]=S.hands[p].filter(x=>x!==c);S.disc.push(c);S.color=c[0]==='w'?m.color:c[0];S.drawn=null;
-    const hit=c[1]==='D'?uDraw(o,2):c[1]==='F'?uDraw(o,4):0,again='SRDF'.includes(c[1]);
-    if(!S.hands[p].length){S.loser=o;S.pts=[p===0?1:0,p===1?1:0];endMatch();return push()}
+    const hit=c[1]==='D'?uDraw(o,2):c[1]==='F'?uDraw(o,4):0,again=n===2&&'SRDF'.includes(c[1]),skipped='SDF'.includes(c[1])?o:null;
+    if(!S.hands[p].length)return uWin(p);
+    if(n>2&&c[1]==='R')S.dir*=-1;
     S.open=S.hands[p].length===1&&!S.called[p]?p:null;
-    if(!again)S.turn=o;devent('play',{p,c,hit,again,color:S.color})}
+    if(!again)S.turn=uNext(p,skipped===null?1:2);devent('play',{p,c,hit,again,skipped,color:S.color})}
   else if(m.a==='udraw'){if(S.drawn)return;if(!uDraw(p,1)){S.turn=o;devent('pass',{p})}else{const c=S.hands[p][S.hands[p].length-1];if(uFits(c,p)){S.drawn=c;devent('draw',{p})}else{S.turn=o;devent('draw',{p,passed:true})}}}
   else if(m.a==='upass'){if(!S.drawn)return;S.drawn=null;S.turn=o;devent('pass',{p})}
   else return;
@@ -171963,16 +172007,18 @@ function uPlay(c){const i=myIdx();if(S.turn!==i||(S.drawn&&c!==S.drawn)||!uFits(
   if(c[0]==='w'){U.wild=c;sfx.lift();return render()}U.sel=null;doAct({a:'uplay',c})}
 function unoView(){
   if(U.mid!==S.mid)U={mid:S.mid,sel:null,wild:null,arm:false};
-  const i=myIdx(),o=1-i,my=S.turn===i,ord=c=>'rygbw'.indexOf(c[0])*100+'0123456789SRDWF'.indexOf(c[1]),hand=S.hands[i].slice().sort((a,b)=>ord(a)-ord(b));
+  const i=myIdx(),np=S.players.length,others=Array.from({length:np-1},(_,k)=>(i+1+k)%np),my=S.turn===i,ord=c=>'rygbw'.indexOf(c[0])*100+'0123456789SRDWF'.indexOf(c[1]),hand=S.hands[i].slice().sort((a,b)=>ord(a)-ord(b));
   if(U.sel&&!hand.includes(U.sel))U.sel=null;if(U.wild&&!(my&&hand.includes(U.wild)))U.wild=null;
-  const n=S.hands[o].length,who=(p,cls,t)=>`<div class="seat ${cls}${acting(p)?' active':''}"><span class="av">${S.players[p].av}</span><span>${t}</span><b class="cnt">${S.hands[p].length===1&&S.called[p]?'LAST CARD':S.hands[p].length+' cards'}</b></div>`;
-  let h=`<div class="dk">${who(o,'',esc(S.players[o].name))}<div class="fan opp" style="--step:${n>1?Math.min(24,220/(n-1)):0}px">${S.hands[o].map((_,k)=>back('o'+k)).join('')}</div>`;
+  const who=(p,cls,t)=>`<div class="seat ${cls}${acting(p)?' active':''}"><span class="av">${S.players[p].av}</span><span>${t}</span><b class="cnt">${S.hands[p].length===1&&S.called[p]?(np>2?'LAST':'LAST CARD'):S.hands[p].length+(np>2?'':' cards')}</b></div>`;
+  const room=np===2?220:np===3?180:96;
+  const foe=o=>{const n=S.hands[o].length;return`<div class="ocol">${who(o,'',esc(S.players[o].name))}<div class="fan opp" id="fan${o}" style="--step:${n>1?Math.min(24,room/(n-1)):0}px">${S.hands[o].map((_,k)=>back('o'+o+'.'+k)).join('')}</div></div>`};
+  let h=`<div class="dk sh sh${np}"><div class="foes">${others.map(foe).join('')}</div>`;
   const shown=S.disc.slice(-4);
-  h+=`<div class="felt" id="felt"><div class="deck" id="deck"><div class="pc back stack"></div><em>${S.deck.length} left</em></div><div class="pile" id="pile">${shown.map((c,k)=>ucard(c,'',`rotate:${((c.charCodeAt(1)*13+c.charCodeAt(2)*7)%17)-8}deg;translate:${(k-shown.length+1)*11}px 0`)).join('')}</div><div class="disc"><i class="gem" style="--u:${UC[S.color]}"></i><span>${UN[S.color]}</span></div></div>`;
-  h+=`<div class="status">${my?(S.drawn?'Play the drawn card or keep it':hand.some(c=>uFits(c,i))?'Your turn':'No match: draw a card'):esc(S.players[o].name)+'’s turn'}</div><div class="dacts">`;
+  h+=`<div class="felt" id="felt"><div class="deck" id="deck"><div class="pc back stack"></div><em>${S.deck.length} left</em></div><div class="pile" id="pile">${shown.map((c,k)=>ucard(c,'',`rotate:${((c.charCodeAt(1)*13+c.charCodeAt(2)*7)%17)-8}deg;translate:${(k-shown.length+1)*11}px 0`)).join('')}</div><div class="disc"><i class="gem" style="--u:${UC[S.color]}"></i><span>${UN[S.color]}</span>${np>2?`<span class="dir">${S.dir>0?'↻':'↺'} ${esc(S.players[uNext(S.turn)].name)} next</span>`:''}</div></div>`;
+  h+=`<div class="status">${my?(S.drawn?'Play the drawn card or keep it':hand.some(c=>uFits(c,i))?'Your turn':'No match: draw a card'):esc(S.players[S.turn].name)+'’s turn'}</div><div class="dacts">`;
   if(my)h+=S.drawn?btn('Keep it',()=>{U.sel=null;doAct({a:'upass'})},'pri'):btn('Draw',()=>{U.sel=null;doAct({a:'udraw'})},'pri');
   if(!S.called[i]&&(S.open===i||my&&hand.length===2))h+=btn('Last card!',()=>doAct({a:'ucall'}),'danger');
-  if(S.open===o)h+=btn('Catch '+esc(S.players[o].name)+'!',()=>doAct({a:'ucatch'}),'danger');
+  if(S.open!=null&&S.open!==i)h+=btn('Catch '+esc(S.players[S.open].name)+'!',()=>doAct({a:'ucatch'}),'danger');
   h+=`</div><div class="hand">${fanRows(hand,(c,x)=>ucard(c,(U.sel===c?'sel ':'')+(my&&uFits(c,i)&&(!S.drawn||c===S.drawn)?'live':''),`rotate:${x*Math.min(4,30/hand.length)}deg;translate:0 ${U.sel===c?-20:x*x*.9}px`))}</div>`;
   h+=who(i,'mine','You')+btn(U.arm?'Tap again to give up':'Give up',()=>{if(U.arm)doAct({a:'uforfeit'});else{U.arm=true;wredraw()}},'giveup');
   if(U.wild)h+=`<div class="sheet"><div><h3>Choose a colour</h3><div class="colors">${[...'rygb'].map(k=>btn(UN[k],()=>{const c=U.wild;U.wild=U.sel=null;doAct({a:'uplay',c,color:k})},'col'+k)).join('')}</div>${btn('Cancel',()=>{U.wild=U.sel=null;wredraw()},'alt')}</div></div>`;
@@ -171984,7 +172030,7 @@ function bindUno(){const i=myIdx();
 function animateUno(old){
   const ev=S.ev,id=S.mid+':'+ev.n,fresh=dSeen!==id;dSeen=id;const i=myIdx();
   if(still()||!fresh){dropFrom=null;return}
-  const R=s=>app.querySelector(s)?.getBoundingClientRect(),deck=R('#deck'),opp=R('.fan.opp'),pile=R('#pile'),now=snapshot();let order=0;
+  const R=s=>app.querySelector(s)?.getBoundingClientRect(),deck=R('#deck'),opp=ev.p!=null&&ev.p!==i?R('#fan'+ev.p):null,pile=R('#pile'),now=snapshot();let order=0;
   for(const[cid,n]of now){const was=old.get(cid);if(n.el.classList.contains('stack'))continue;
     if(was){fly(n.el,dropFrom?.c===cid?dropFrom.r:was.r,{dur:340,slam:!!n.el.closest('.pile')&&!was.el.closest('.pile'),arc:30});continue}
     if(n.el.closest('.pile')){if(ev.t==='play'&&opp)fly(n.el,opp,{flip:true,slam:true,dur:400});else if(deck)fly(n.el,deck,{flip:true,dur:400})}
@@ -171994,20 +172040,20 @@ function animateUno(old){
   if(ev.t==='deal')sfx.riffle();
   else if(ev.t==='play'){const v=ev.c[1];setTimeout(()=>{sfx.slap();shake(v==='F'?24:v==='D'?16:8);fxEl('ring','',600,`left:${cx}px;top:${cy}px`);burst(cx,cy,v==='F'||v==='W'?40:14,UC[ev.color],v==='F'?150:70)},380);
     const t={S:['SKIP'],R:['REVERSE'],D:['+2'],F:['+4',UN[ev.color]],W:[UN[ev.color].toUpperCase()]}[v];
-    if(t){v==='F'?sfx.boom():sfx.whoosh();stamp(t[0],t[1]||(ev.again?(ev.p===i?'You go':esc(S.players[ev.p].name)+' goes')+' again':''),{r:'red',g:'gold',y:'gold',b:'blue'}[ev.color],1100)}}
+    if(t){v==='F'?sfx.boom():sfx.whoosh();stamp(t[0],t[1]||(ev.again?(ev.p===i?'You go':esc(S.players[ev.p].name)+' goes')+' again':S.players.length>2&&v==='R'?'Direction turns':S.players.length>2&&ev.skipped!=null?name(ev.skipped)+(ev.skipped===i?' miss':' misses')+' a turn':''),{r:'red',g:'gold',y:'gold',b:'blue'}[ev.color],1100)}}
   else if(ev.t==='call'){sfx.gold();stamp('LAST CARD!',name(ev.p),'gold',1200)}
   else if(ev.t==='catch'){sfx.boom();stamp('CAUGHT!',name(ev.p)+(ev.p===i?' draw':' draws')+' 2','red',1400);shake(18)}
   else if(ev.t==='draw')sfx.flick();
   else if(ev.t==='pass')sfx.skip()}
-function unoEnd(){const i=myIdx(),lose=S.loser===i;
-  return`<div class="dk dend"><div class="big">${lose?'🃏':'👑'}</div><h2>${lose?esc(S.players[1-i].name)+' wins':'You win'}</h2><p class="drink">${lose?S.hands[i].length+' cards left in your hand':'Your hand is empty first'}</p>${record()}${btn(S.ready[i]?'Waiting for partner…':'Rematch',()=>doAct({a:'rematch'}),'pri',S.ready[i])}${btn('Change game',()=>doAct({a:'lobby'}))}${btn('Leave',()=>{LS.set('save',null);quit()},'alt')}</div>`}
-function botUno(){
-  if(S.open===0&&Math.random()<byLevel(.25,.6,.95))return{a:'ucatch'};
-  const hand=S.hands[1],ok=hand.filter(c=>uFits(c,1)&&(!S.drawn||c===S.drawn));
+function unoEnd(){const i=myIdx(),w=S.winner,lose=w!==i;
+  return`<div class="dk dend"><div class="big">${lose?'🃏':'👑'}</div><h2>${lose?esc(S.players[w].name)+' wins':'You win'}</h2><p class="drink">${lose?S.hands[i].length+' cards left in your hand':'Your hand is empty first'}</p>${record()}${btn(S.ready[i]?(S.players.length>2?'Waiting for the others…':'Waiting for partner…'):'Rematch',()=>doAct({a:'rematch'}),'pri',S.ready[i])}${btn('Change game',()=>doAct({a:'lobby'}))}${btn('Leave',()=>{LS.set('save',null);quit()},'alt')}</div>`}
+function botUno(b=1){
+  if(S.open!=null&&S.open!==b&&Math.random()<byLevel(.25,.6,.95))return{a:'ucatch'};
+  const hand=S.hands[b],ok=hand.filter(c=>uFits(c,b)&&(!S.drawn||c===S.drawn));
   if(!ok.length)return{a:S.drawn?'upass':'udraw'};
-  if(hand.length===2&&!S.called[1]&&Math.random()<byLevel(.5,.85,1))return{a:'ucall'};
+  if(hand.length===2&&!S.called[b]&&Math.random()<byLevel(.5,.85,1))return{a:'ucall'};
   const count=k=>hand.filter(c=>c[0]===k).length,color=[...'rygb'].sort((a,b)=>count(b)-count(a))[0];
-  const attack=S.hands[0].length<=3,cost=c=>c[0]==='w'?(attack?-1:50):'SRD'.includes(c[1])?(attack?0:20):10-count(c[0]);
+  const attack=S.hands[uNext(b)].length<=3,cost=c=>c[0]==='w'?(attack?-1:50):'SRD'.includes(c[1])?(attack?0:20):10-count(c[0]);
   const c=S.level==='easy'?pickOne(ok):ok.slice().sort((a,b)=>cost(a)-cost(b))[0];
   return{a:'uplay',c,color:S.level==='easy'?pickOne([...'rygb']):color}}
 
@@ -172330,14 +172376,14 @@ function botFrantic(){
   return{a:'fplay',c,pow:pow>=0&&Math.random()<byLevel(.1,.25,.4)?pow:null}}
 
 /* ---------- computer play for both ---------- */
-function botShit(){
-  if(S.phase==='hsetup'){if(S.level!=='easy'){const worth=c=>({T:20,'2':19,'3':18}[c[0]]||hv(c[0])),h=S.hands[1].slice().sort((a,b)=>worth(b)-worth(a))[0],u=S.up[1].slice().sort((a,b)=>worth(a)-worth(b))[0];
+function botShit(b=1){
+  if(S.phase==='hsetup'){if(S.level!=='easy'){const worth=c=>({T:20,'2':19,'3':18}[c[0]]||hv(c[0])),h=S.hands[b].slice().sort((a,b)=>worth(b)-worth(a))[0],u=S.up[b].slice().sort((a,b)=>worth(a)-worth(b))[0];
         if(worth(h)>worth(u))return{a:'hswap',h,u}}return{a:'hready'}}
-  if(source(1)==='down'){const left=[0,1,2].filter(k=>S.down[1][k]);return{a:'hflip',i:pickOne(left)}}
-  const list=hList(1),ok=list.filter(c=>hCan(c[0]));if(!ok.length)return{a:'hpickup'};
+  if(source(b)==='down'){const left=[0,1,2].filter(k=>S.down[b][k]);return{a:'hflip',i:pickOne(left)}}
+  const list=hList(b),ok=list.filter(c=>hCan(c[0]));if(!ok.length)return{a:'hpickup'};
   const special=c=>'23T'.includes(c[0]),cost=c=>special(c)?(c[0]==='T'?40:c[0]==='2'?35:30):hv(c[0]);
   let c=S.level==='easy'?pickOne(ok):ok.slice().sort((a,b)=>cost(a)-cost(b))[0];
-  if(S.level==='hard'&&S.hands[0].length+S.up[0].filter(Boolean).length<=2){const high=ok.slice().sort((a,b)=>hv(b[0])-hv(a[0]));c=ok.find(x=>x[0]==='7')||high[0]}
+  if(S.level==='hard'&&S.hands[hNext(b)].length+S.up[hNext(b)].filter(Boolean).length<=2){const high=ok.slice().sort((a,b)=>hv(b[0])-hv(a[0]));c=ok.find(x=>x[0]==='7')||high[0]}
   const same=list.filter(x=>x[0]===c[0]);
   return{a:'hplay',cards:S.level==='easy'||(special(c)&&S.pile.length<6)?[c]:same}}
 function botSchock(b=1){
@@ -172388,13 +172434,13 @@ function wordMoves(rack){
           used[r]=true;tiles.push({i:c,r,l,b:rack[r]==='?'});walk(next,n,touch||anchor(c),len+1);tiles.pop();used[r]=false}}};
     walk(s,root,false,0)}
   return out}
-function botWord(){
-  const rack=S.racks[1],cards=S.cards[1];
+function botWord(b=1){
+  const rack=S.racks[b],cards=S.cards[b];
   const scored=wordMoves(rack).map(tiles=>({tiles,e:evaluate(S,tiles)})).filter(m=>!m.e.err).sort((a,b)=>b.e.score-a.e.score);
   const exchangeAll=()=>({a:'wexchange',idx:rack.map((l,r)=>r).filter(r=>rack[r]!=='?'&&rack[r]!=='S').slice(0,5)});
   if(!scored.length){if(cards.includes('swap')&&S.bag.length>=5)return{a:'wcard',k:'swap',idx:exchangeAll().idx.slice(0,S.bag.length)};
     const x=exchangeAll();return S.bag.length>=7&&x.idx.length?x:{a:'wpass'}}
-  if(cards.includes('raid')&&S.racks[0].length&&Math.random()<byLevel(.1,.2,.35))return{a:'wcard',k:'raid',idx:[Math.max(0,rack.indexOf('Q'),rack.indexOf('V'))]};
+  if(cards.includes('raid')&&S.racks[(b+1)%S.players.length].length&&Math.random()<byLevel(.1,.2,.35))return{a:'wcard',k:'raid',idx:[Math.max(0,rack.indexOf('Q'),rack.indexOf('V'))]};
   const top=scored[0].e.score,[lo,hi]=byLevel([0,.4],[.45,.75],[1,1]);
   let pool=scored.filter(m=>m.e.score>=top*lo&&m.e.score<=top*hi);if(!pool.length)pool=[scored[Math.min(scored.length-1,byLevel(scored.length*.6|0,2,0))]];
   const m=S.level==='hard'?scored[0]:pickOne(pool.slice(0,60));
@@ -172402,24 +172448,24 @@ function botWord(){
   return{a:'wplay',tiles:m.tiles,arm}}
 /* Durak: the bot only looks at its own hand and what lies on the table */
 const noticed=new Map();
-function botDurak(){
-  const hand=S.hands[1],att=S.att===1,un=unbeaten(),tr=S.trump;
+function botDurak(b=1){
+  dFix();const hand=S.hands[b],att=S.def!==b,first=S.att===b,un=unbeaten(),tr=S.trump;
   const value=c=>ORD(c)+(c[1]===tr?20:0),low=l=>l.slice().sort((a,b)=>value(a)-value(b));
-  if(S.cheat){for(const x of tableCards()){if(x.by!==0||!x.bad)continue;const key=S.mid+x.c+S.ev.n;
+  if(S.cheat){for(const x of tableCards()){if(x.by===b||!x.bad)continue;const key=S.mid+x.c+S.ev.n;
       if(!noticed.has(x.c+S.mid+S.gone+S.table.length))noticed.set(x.c+S.mid+S.gone+S.table.length,Math.random()<byLevel(.25,.5,.75));
       if(noticed.get(x.c+S.mid+S.gone+S.table.length))return{a:'dcall',c:x.c}}}
   const sneak=Math.random()<byLevel(0,.08,.16);
   if(att){
-    if(S.wait)return null;
-    if(!S.table.length){const l=low(hand);if(S.level==='easy')return{a:'dplay',c:pickOne(hand)};
+    if(S.wait||!hand.length&&!first)return null;
+    if(!S.table.length){if(!first)return null;const l=low(hand);if(S.level==='easy')return{a:'dplay',c:pickOne(hand)};
       const pair=l.find(c=>c[1]!==tr&&l.some(x=>x!==c&&x[0]===c[0]));return{a:'dplay',c:S.level==='hard'&&pair?pair:l[0]}}
     const match=low(hand.filter(c=>tableCards().some(x=>x.c[0]===c[0]))).filter(c=>S.level==='easy'||!S.deck.length||c[1]!==tr);
     if(roomFor()&&match.length&&Math.random()<byLevel(.5,.85,1))return{a:'dplay',c:match[0]};
     if(S.cheat&&sneak&&roomFor()){const bad=low(hand).find(c=>c[1]!==tr&&!tableCards().some(x=>x.c[0]===c[0]));if(bad)return{a:'dplay',c:bad}}
-    return S.take||!un.length?{a:'ddone',k:tableCards().length}:null}
+    return(S.take||!un.length)&&!S.ok[b]?{a:'ddone',k:tableCards().length}:null}
   if(S.wait)return{a:'dpickup'};
   if(S.take||!un.length)return null;
-  const pass=low(hand).find(c=>canPass(1,c)&&(S.level==='easy'||c[1]!==tr||!S.deck.length));
+  const pass=low(hand).find(c=>canPass(b,c)&&(S.level==='easy'||c[1]!==tr||!S.deck.length));
   if(pass&&Math.random()<byLevel(.4,.8,1))return{a:'dplay',c:pass,pass:true};
   const target=un[0],can=low(hand.filter(c=>beats(c,S.table[target].a.c,tr)));
   const dear=S.level==='hard'&&can.length&&S.deck.length>8&&can[0][1]===tr&&ORD(can[0])>=6&&un.length+S.table.length<3;
@@ -172431,38 +172477,47 @@ function botPlan(){
   const p=S.phase,quizRight=()=>Math.random()<byLevel(.4,.62,.85);
   const answer=(k,q,d)=>({key:p+k,d,f:()=>({a:'answer',k:p==='question'?k:S.step,i:quizRight()?q.c:pickOne([0,1,2,3].filter(n=>n!==q.c))})});
   const once=(f,d=900,key=p)=>({key,d,f});
-  if(p==='end'&&!S.ready[1])return once(()=>({a:'rematch'}),600);
-  if(p==='roundEnd'&&!S.ready[1])return once(()=>({a:'next'}),800);
-  if(p==='pick'&&S.picker===1)return once(()=>({a:'pick',cat:pickOne(S.offers)}),1600,p+S.round);
-  if(p==='question'&&S.ans[1]===null)return answer(S.round+'.'+S.qi,S.qs[S.qi],between(...byLevel([5000,12000],[3500,9000],[2000,6000])));
-  if(p==='board'&&S.picker===1)return once(()=>{const free=[];for(let c=0;c<5;c++)for(let r=0;r<S.rows;r++)if(!S.used.includes(c+'.'+r))free.push({c,r});return{a:'tile',...pickOne(free)}},1800,p+S.used.length);
-  if(p==='ddwager'&&S.picker===1)return once(()=>({a:'wager',v:Math.round(Math.max(1000,S.pts[1])*byLevel(.3,.5,.7)/100)*100}),2000);
-  if(p==='fwager'&&S.wager[1]===null)return once(()=>({a:'wager',v:Math.round(Math.max(0,S.pts[1])*byLevel(.3,.5,.6))}),2200);
-  if(p==='clue'&&!S.locked[1]&&S.buzz[1]===null){const knows=quizRight()||Math.random()<.1,ms=between(...byLevel([2500,6000],[1500,4200],[700,2600]));
-    return knows?{key:p+S.step,d:S.lock+ms-(S.dur-(deadline-Date.now())),f:()=>({a:'buzz',k:S.step,ms})}:null}
-  if(p==='answer'&&S.who===1)return answer(S.step,S.clue,2600);
-  if(p==='final'&&S.ans[1]===null)return answer(S.step,S.clue,between(3000,8000));
-  if(p==='wplay'&&S.turn===1)return once(()=>({...botWord(),n:S.moves}),between(1400,2600),p+S.mid+S.moves+S.racks[1].join(''));
-  if(p==='hsetup'&&!S.done[1])return once(botShit,900,p+S.ev.n);
-  if(p==='hplay'&&S.turn===1)return once(botShit,between(1100,2000),p+S.mid+S.ev.n);
+  if(p==='end'&&S.solo&&!S.ready[1])return once(()=>({a:'rematch'}),600);
+  if(p==='roundEnd'&&S.solo&&!S.ready[1])return once(()=>({a:'next'}),800);
+  const turnBot=(b,f,d,key)=>isBot(b)?{by:b,key,d,f}:null,quiz=['duel','board','word'].includes(S.game||'duel');
+  /* several computers answer in their own time, counted from when the question appeared */
+  const bots=S.players.map((x,k)=>k).filter(isBot),gone=()=>Math.max(0,(S.dur||0)-(deadline-Date.now()));
+  const reply=(b,k,q,lo,hi)=>({by:b,key:p+k+'.'+b,d:Math.max(300,between(lo,hi)-gone()),f:()=>({a:'answer',k:p==='question'?k:S.step,i:quizRight()?q.c:pickOne([0,1,2,3].filter(n=>n!==q.c))})});
+  if(quiz){
+    if(p==='pick')return turnBot(S.picker,()=>({a:'pick',cat:pickOne(S.offers)}),1600,p+S.round);
+    if(p==='question'){const b=bots.find(k=>S.ans[k]===null);return b===undefined?null:reply(b,S.round+'.'+S.qi,S.qs[S.qi],...byLevel([5000,12000],[3500,9000],[2000,6000]))}
+    if(p==='board')return turnBot(S.picker,()=>{const free=[];for(let c=0;c<5;c++)for(let r=0;r<S.rows;r++)if(!S.used.includes(c+'.'+r))free.push({c,r});return{a:'tile',...pickOne(free)}},1800,p+S.used.length);
+    if(p==='ddwager'){const b=S.picker;return turnBot(b,()=>({a:'wager',v:Math.round(Math.max(1000,S.pts[b])*byLevel(.3,.5,.7)/100)*100}),2000,p+S.mid+S.step)}
+    if(p==='fwager'){const b=bots.find(k=>S.wager[k]===null);return b===undefined?null:{by:b,key:p+S.mid+b,d:1600,f:()=>({a:'wager',v:Math.round(Math.max(0,S.pts[b])*byLevel(.3,.5,.6))})}}
+    if(p==='clue'){let best=null;for(const b of bots){if(S.locked[b]||S.buzz[b]!==null)continue;
+        const id=S.mid+':'+S.step+':'+b;if(!buzzAt.has(id))buzzAt.set(id,quizRight()||Math.random()<.1?between(...byLevel([2500,6000],[1500,4200],[700,2600])):null);
+        const ms=buzzAt.get(id);if(ms!==null&&(!best||ms<best.ms))best={b,ms}}
+      return best&&{by:best.b,key:p+S.step+'.'+best.b,d:Math.max(0,S.lock+best.ms-gone()),f:()=>({a:'buzz',k:S.step,ms:best.ms})}}
+    if(p==='answer')return isBot(S.who)?{...reply(S.who,S.step,S.clue,2600,2600),key:p+S.step}:null;
+    if(p==='final'){const b=bots.find(k=>S.ans[k]===null);return b===undefined?null:reply(b,S.step,S.clue,3000,8000)}
+    if(p==='wplay')return turnBot(S.turn,()=>({...botWord(S.turn),n:S.moves}),between(1400,2600),p+S.mid+S.moves+S.racks[S.turn].join(''))}
+  if(p==='hsetup'){const b=S.players.findIndex((x,k)=>isBot(k)&&!S.done[k]);return b<0?null:{by:b,key:p+S.ev.n+'.'+b,d:900,f:()=>botShit(b)}}
+  if(p==='hplay'){const b=S.turn;return isBot(b)?{by:b,key:p+S.mid+S.ev.n,d:between(1100,2000),f:()=>botShit(b)}:null}
   if(p==='splay'){if(!S.solo&&!conn)return null;
     if(S.show){const b=S.show.pend.findIndex((x,k)=>x&&S.players[k].bot);return b<0?null:{by:b,key:p+S.mid+'six'+S.show.id+b,d:3000+1900*S.show.order.length,f:()=>({a:'ssix',yes:sRank(sTurned(S.dice[b],S.lock[b])).score>sRank(S.dice[b]).score})}}
     const b=S.turn;if(!S.players[b].bot&&!(S.solo&&b===1))return null;
     return{by:b,key:p+S.mid+S.ev.n,d:S.rolls[b]?between(1200,1900):S.last&&S.rolls.every(x=>!x)?3000+1900*S.last.order.length:1100,f:()=>botSchock(b)}}
   if(p==='fplay'&&(S.need?S.need.p===1:S.turn===1))return once(botFrantic,S.need?900:between(1100,1900),p+S.mid+S.ev.n+'.'+(S.need?S.need.id:0));
   if(p==='fround'&&!S.ready[1]&&S.ready[0])return once(()=>({a:'fnext'}),600,p+S.mid);
-  if(p==='uplay'&&S.turn===1)return once(botUno,S.open===0?2600:between(1100,2000),p+S.mid+S.ev.n);
-  if(p==='dplay')return once(botDurak,between(...byLevel([1300,2400],[1100,2000],[900,1600])),p+S.mid+S.ev.n);
+  if(p==='uplay'){const b=S.turn;return isBot(b)?{by:b,key:p+S.mid+S.ev.n,d:S.open!=null&&!isBot(S.open)?2600:between(1100,2000),f:()=>botUno(b)}:null}
+  if(p==='dplay'){dFix();const n=S.players.length,bots=S.players.map((x,k)=>(S.att+k)%n).filter(isBot);if(!bots.length)return null;
+    if(S.wait||!S.take&&unbeaten().length)bots.sort((a,b)=>(b===S.def)-(a===S.def));
+    return once(()=>{for(const b of bots){const m=botDurak(b);if(m)return{...m,by:b}}return null},between(...byLevel([1300,2400],[1100,2000],[900,1600])),p+S.mid+S.ev.n)}
   return null}
-let plan=null;
+let plan=null;const buzzAt=new Map();
 setInterval(()=>{
-  if(!S||!(S.solo||S.game==='schocken'&&S.players.some(x=>x&&x.bot))||role!=='host'||dragging&&!holdingCard()){plan=null;return}
+  if(!S||!(S.solo||MANY.includes(S.game||'duel')&&S.players.some(x=>x&&x.bot))||role!=='host'||dragging&&!holdingCard()){plan=null;return}
   if(S.game==='word'&&!TRIE&&S.phase==='wplay')trie();
   const next=botPlan(),key=next&&S.mid+':'+next.key;
   if(!next){plan=null;return}
   if(!plan||plan.key!==key){plan={key,at:Date.now()+next.d,f:next.f,by:next.by};return}
   if(Date.now()<plan.at)return;
-  const m=plan.f(),by=plan.by??1;plan=null;if(m)act(by,{...m,mid:S.mid})},200);
+  const m=plan.f(),by=m&&m.by!=null?m.by:plan.by??1;plan=null;if(m)act(by,{...m,mid:S.mid})},200);
 
 /* ---------- UI ---------- */
 let prev='';
@@ -172481,32 +172536,36 @@ function onState(){
   const n=S.players.length;if(n>joined&&S.phase==='lobby')sfx.join();joined=n;
   render();if(S.game==='word')wordFx();if(S.game==='durak'){if(S.phase==='end')durakEndFx();else durakAuto()}if(S.game==='uno'&&S.phase==='end')endFx()}
 let joined=1;
-const myIdx=()=>role==='host'?0:1;
+const myIdx=()=>role==='host'?0:Math.max(1,S&&S.players?S.players.findIndex(p=>p.pid===me.pid):1);
 const score_=()=>score();
 const pl=p=>`<div class="pl"><div class="av">${p?p.av:'–'}</div><div class="nm">${p?esc(p.name):'waiting…'}</div></div>`;
 /* who has to act right now */
 function acting(p){if(!S)return false;switch(S.phase){
   case'wplay':return S.turn===p;case'pick':case'board':case'ddwager':return S.picker===p;case'answer':return S.who===p;
   case'question':case'final':return S.ans[p]===null;case'clue':return true;case'fwager':return S.wager[p]===null;case'roundEnd':return !S.ready[p];
-  case'hsetup':return !S.done[p];case'hplay':case'splay':case'uplay':return S.turn===p;case'fplay':return S.turn===p;case'dplay':return p===(S.wait||(!S.take&&unbeaten().length)?1-S.att:S.att);default:return false}}
+  case'hsetup':return !S.done[p];case'hplay':case'splay':case'uplay':return S.turn===p;case'fplay':return S.turn===p;case'dplay':return p===(S.wait||(!S.take&&unbeaten().length)?S.def??1-S.att:S.att);default:return false}}
 const seat=p=>acting(p)?pl(S.players[p]).replace('class="pl"','class="pl active"'):pl(S.players[p]);
-const head=()=>{const s=score_(),i=myIdx();return`<div class="top">${seat(i)}<div class="score">${s[i]} : ${s[1-i]}</div>${seat(1-i)}</div>`};
+const ring=()=>{const i=myIdx();return S.players.map((x,k)=>(i+k)%S.players.length)};
+const grid=(label,cells)=>`<div class="row multi"><span class="mid">${label}</span>${cells.map(c=>`<b class="v">${c}</b>`).join('')}</div>`;
+const head=()=>{const s=score_(),i=myIdx();if(S.players.length>2)return`<div class="top many">${ring().map(p=>`<div class="pl${acting(p)?' active':''}"><div class="av">${S.players[p].av}</div><div class="nm">${p===i?'You':esc(S.players[p].name)}</div><div class="pt">${s[p]}</div></div>`).join('')}</div>`;return`<div class="top">${seat(i)}<div class="score">${s[i]} : ${s[1-i]}</div>${seat(1-i)}</div>`};
 const dots=a=>`<div class="dots">${[0,1,2].map(k=>`<span class="dot ${a[k]===true?'y':a[k]===false?'n':''}"></span>`).join('')}</div>`;
-function board(){const i=myIdx();return'<div class="card">'+Array.from({length:ROUNDS},(_,r)=>{const c=S.played[r],m=p=>r<S.round?S.marks[p].slice(r*3,r*3+3):[];
+function board(){const i=myIdx();if(S.players.length>2)return'<div class="card">'+grid('',ring().map(p=>S.players[p].av))+Array.from({length:ROUNDS},(_,r)=>{const c=S.played[r];
+    return grid(c?CATS[c][1]:'Round '+(r+1),ring().map(p=>dots(r<S.round?S.marks[p].slice(r*3,r*3+3):[])))}).join('')+'</div>';
+  return'<div class="card">'+Array.from({length:ROUNDS},(_,r)=>{const c=S.played[r],m=p=>r<S.round?S.marks[p].slice(r*3,r*3+3):[];
   return`<div class="row">${dots(m(i))}<div class="mid">${c?CATS[c][1]:'Round '+(r+1)}</div>${dots(m(1-i))}</div>`}).join('')+'</div>'}
 const streak=m=>{let n=0;for(let k=m.length-1;k>=0&&m[k];k--)n++;return n};
 const best=m=>{let b=0,n=0;m.forEach(x=>{n=x?n+1:0;b=Math.max(b,n)});return b};
-function stats(){const i=myIdx(),P=[i,1-i],row=(label,f)=>`<div class="row"><b class="v">${f(i)}</b><span class="mid">${label}</span><b class="v">${f(1-i)}</b></div>`;
-  if(S.game==='word')return'<div class="card">'+row('Best word',p=>S.best[p]?esc(S.best[p].w)+' · '+S.best[p].pts:'–')+row('All-7 bonuses',p=>S.bingos[p])+row('Tiles left',p=>S.racks[p].length)+'</div>';
+function stats(){const i=myIdx(),many=S.players.length>2,row=(label,f)=>many?grid(label,ring().map(f)):`<div class="row"><b class="v">${f(i)}</b><span class="mid">${label}</span><b class="v">${f(1-i)}</b></div>`,faces=()=>many?grid('',ring().map(p=>S.players[p].av)):'';
+  if(S.game==='word')return'<div class="card">'+faces()+row('Best word',p=>S.best[p]?esc(S.best[p].w)+' · '+S.best[p].pts:'–')+row('All-7 bonuses',p=>S.bingos[p])+row('Tiles left',p=>S.racks[p].length)+'</div>';
   if(S.game==='board')return'';
-  let h='<div class="card">'+row('Correct',p=>S.marks[p].filter(Boolean).length+'/'+S.marks[p].length)+row('Best streak',p=>best(S.marks[p]))+row('Avg. answer',p=>{const t=S.spent?.[p]||[];return t.length?(t.reduce((a,b)=>a+b,0)/t.length/1000).toFixed(1)+' s':'–'})+'</div>';
-  h+='<h3>By category</h3><div class="card">'+S.played.map((c,r)=>row(CATS[c][1],p=>S.marks[p].slice(r*3,r*3+3).filter(Boolean).length)).join('')+'</div>';return h}
+  let h='<div class="card">'+faces()+row('Correct',p=>S.marks[p].filter(Boolean).length+'/'+S.marks[p].length)+row('Best streak',p=>best(S.marks[p]))+row('Avg. answer',p=>{const t=S.spent?.[p]||[];return t.length?(t.reduce((a,b)=>a+b,0)/t.length/1000).toFixed(1)+' s':'–'})+'</div>';
+  h+='<h3>By category</h3><div class="card">'+faces()+S.played.map((c,r)=>row(CATS[c][1],p=>S.marks[p].slice(r*3,r*3+3).filter(Boolean).length)).join('')+'</div>';return h}
 function introView(){const i=myIdx();let kicker,title,sub_='',col='#dedbd2';
   if(S.game==='board'){const c=S.next==='final'?S.fcat:S.cat;col=CATS[c][2];title=CATS[c][1];
     kicker=S.next==='final'?'Final question':S.next==='ddwager'?'Double Down':'For '+S.val;sub_=S.next==='ddwager'?esc(S.players[S.picker].name)+' plays this one alone':S.next==='final'?'Bets are locked':esc(S.players[S.picker].name)+' chose this'}
   else{col=CATS[S.cat][2];title=CATS[S.cat][1];kicker='Round '+(S.round+1)+' of '+ROUNDS;sub_=esc(S.players[S.picker].name)+' picked'}
   return`<div class="intro${S.next==='ddwager'?' dd':''}" style="--c:${col}"><i></i><span class="k">${kicker}</span><strong>${title}</strong><span class="s">${sub_}</span></div>`}
-function record(){const i=myIdx(),[a,b,d]=allTime(S.players[i].pid,S.players[1-i].pid),G={duel:'Quiz Duel',board:'Money Board',word:'Word Tiles',durak:'Durak',shithead:'Shithead',schocken:'Schocken',uno:'Last Card',frantic:'Frantic'};
+function record(){if(myIdx()>1||S.players.length>2&&S.phase==='end')return'';const i=myIdx(),[a,b,d]=allTime(S.players[i].pid,S.players[1-i].pid),G={duel:'Quiz Duel',board:'Money Board',word:'Word Tiles',durak:'Durak',shithead:'Shithead',schocken:'Schocken',uno:'Last Card',frantic:'Frantic'};
   const per=Object.entries(G).map(([g,n])=>{const l=history_.filter(x=>(x.g||'duel')===g&&x.p.includes(S.players[i].pid)&&x.p.includes(S.players[1-i].pid));return l.length?`<div class="row"><b class="v">${l.filter(x=>x.w===S.players[i].pid).length}</b><span class="mid">${n}</span><b class="v">${l.filter(x=>x.w===S.players[1-i].pid).length}</b></div>`:''}).join('');return`<div class="card"><div class="row"><span class="mid">All-time: ${esc(S.players[i].name)} ${a} – ${b} ${esc(S.players[1-i].name)} · ${d} draws</span></div>${per}</div>`}
 function btn(label,fn,cls='',dis=false,style=''){const id='b'+rid(6);queueMicrotask(()=>{const e=document.getElementById(id);if(e)e.onclick=fn});return`<button id="${id}" class="${cls}" style="${style}" ${dis?'disabled':''}>${label}</button>`}
 const seg=(title,opts,cur,set,dis)=>`<h3>${title}</h3><div class="seg">${opts.map(([v,l])=>btn(l,()=>{sfx.tap();set(v)},v===cur?'on':'',dis)).join('')}</div>`;
@@ -172540,7 +172599,7 @@ function render(){
       h+=`<p class="dim">36 cards. Each lost round gives a letter; spell DURAK and you lose.${S.drules==='passing'?' Passing: answer with the same rank to send the attack back.':''}${S.cheat?' Cheating: sneak in wrong cards. Tap a card to call it, but a wrong call means you pick up.':''}</p>`}
     if(S.game==='shithead')h+='<p class="dim">Get rid of all your cards. Whoever is left holding some is the Shithead and drinks.</p>';
     if(S.game==='schocken')h+='<p class="dim">Pub dice with 13 lids. Lose two halves and the round is on you.</p>';
-    if(S.game==='schocken'&&!S.solo){h+=seg('Computer players',[[0,'None'],[1,'1'],[2,'2']],S.bots||0,v=>{S.bots=v;push()},!hostMe);
+    if(MANY.includes(S.game||'duel')&&!S.solo){h+=seg('Computer players',[[0,'None'],[1,'1'],[2,'2']],S.bots||0,v=>{S.bots=v;push()},!hostMe);
       if(S.bots)h+=seg('Their skill',[['easy','Easy'],['medium','Medium'],['hard','Hard']],S.level||'medium',v=>{S.level=v;push()},!hostMe)}
     if(S.game==='uno')h+='<p class="dim">Match colour or symbol. First empty hand wins. Call “Last card!” or get caught.</p>';
     if(S.game==='frantic'){h+='<p class="dim">Get rid of your cards. Black numbers set off events. Lowest score wins.</p>';
@@ -172549,8 +172608,10 @@ function render(){
       h+=seg('Fantastic Six rule',[[false,'Off'],[true,'On']],!!S.fsix,v=>{S.fsix=v;push()})}
     if(S.game==='board')h+=seg('Board size',[[5,'25 tiles'],[3,'15 tiles']],S.rows||5,v=>{S.rows=v;push()},!hostMe);
     if(!S.game||S.game==='duel'||S.game==='board')h+=seg('Questions',[[false,'All'],[true,'Checked only']],!!S.handOnly,v=>{S.handOnly=v;push()},!hostMe);
+    const people=humans();
+    if(people.length>2)h+=`<h3>Players</h3>${people.map(pl).join('')}${people.length>seats()?'<p class="dim">Frantic is for two players only.</p>':''}`;
     if(S.players[1])h+=record();
-    h+=hostMe?btn('Start match',()=>{sfx.tap();seatBots();const k=keep();S=Object.assign(fresh(rnd(2)),k);push()},'pri',!S.players[1]||!conn):`<p>Waiting for ${esc(S.players[0].name)} to start…</p>`;
+    h+=hostMe?btn('Start match',()=>{sfx.tap();seatBots();const k=keep();S=Object.assign(fresh(rnd(S.players.length)),k);push()},'pri',!S.players[1]||!conn||people.length>seats()):`<p>Waiting for ${esc(S.players[0].name)} to start…</p>`;
     h+=btn('Leave',quit,'alt');
   }else if(S.phase==='intro'){h=head()+introView()}
   else if(S.phase==='wplay'){h=wordView()}
@@ -172577,18 +172638,18 @@ function render(){
     const x=S.qs[S.qi],rev=S.phase==='reveal',mine=S.ans[i],c=CATS[S.cat],k=S.round+'.'+S.qi;
     const sent=mine!==null?mine:drawn.startsWith(S.mid+':'+k+':')?+drawn.split(':')[2]:null;
     h=head()+`<div class="meta"><span style="color:${c[2]}">${c[1]}${streak(S.marks[i])>1?' · '+streak(S.marks[i])+' in a row':''}</span><span>Round ${S.round+1} · ${S.qi+1}/3</span></div><div class="q">${esc(x.q)}</div><div class="bar"><div id="bar"></div></div>`;
-    h+=x.o.map((o,n)=>{let cls='opt',tag='';if(rev){if(n===x.c)cls+=' good';else if(n===mine)cls+=' bad';[i,1-i].forEach(p=>{if(S.ans[p]===n)tag+=`<i>${S.players[p].av}</i>`})}else if(n===sent)cls+=' sel';
+    h+=x.o.map((o,n)=>{let cls='opt',tag='';if(rev){if(n===x.c)cls+=' good';else if(n===mine)cls+=' bad';ring().forEach(p=>{if(S.ans[p]===n)tag+=`<i>${S.players[p].av}</i>`})}else if(n===sent)cls+=' sel';
       return btn(`<span>${esc(o)}</span>${tag}`,()=>choose(n),cls,rev||sent!==null)}).join('');
-    if(!rev)h+=`<p class="dim">${S.ans[1-i]!==null?esc(S.players[1-i].name)+' has answered':sent!==null?'Waiting for '+esc(S.players[1-i].name)+'…':'&nbsp;'}</p>`;
+    if(!rev)h+=S.players.length>2?`<p class="dim">${S.ans.filter(x=>x!==null).length} of ${S.players.length} answered</p>`:`<p class="dim">${S.ans[1-i]!==null?esc(S.players[1-i].name)+' has answered':sent!==null?'Waiting for '+esc(S.players[1-i].name)+'…':'&nbsp;'}</p>`;
     else if(mine===-1)h+='<p class="dim">Time ran out</p>';
   }else{
-    const s=score_(),end=S.phase==='end';
-    h=head()+`<h2>${end?((S.forfeit!=null?S.forfeit!==i:s[i]>s[1-i])?'You win':(S.forfeit!=null||s[i]<s[1-i])?esc(S.players[1-i].name)+' wins':'Draw'):'Round '+S.round+' done'}</h2>`;
+    const s=score_(),end=S.phase==='end',top=end&&S.players.length>2?topSeat():null;
+    h=head()+`<h2>${end&&top!==null?(top<0?'Draw':top===i?'You win':esc(S.players[top].name)+' wins'):end?((S.forfeit!=null?S.forfeit!==i:s[i]>s[1-i])?'You win':(S.forfeit!=null||s[i]<s[1-i])?esc(S.players[1-i].name)+' wins':'Draw'):'Round '+S.round+' done'}</h2>`;
     if(S.game==='word')h+=`<p class="dim">${esc(S.endNote)}</p>`+stats();
-    else if(S.game==='board')h+=`<div class="q">${esc(S.clue.q)}</div><div class="card"><div class="row"><span class="mid">Answer: ${esc(S.clue.o[S.clue.c])}</span></div>${[i,1-i].map(p=>`<div class="row"><span class="mid">${esc(S.players[p].name)}: ${!S.wager[p]?'no bet':(S.ans[p]===S.clue.c?'+':'−')+S.wager[p]}</span></div>`).join('')}</div>`;
+    else if(S.game==='board')h+=`<div class="q">${esc(S.clue.q)}</div><div class="card"><div class="row"><span class="mid">Answer: ${esc(S.clue.o[S.clue.c])}</span></div>${ring().map(p=>`<div class="row"><span class="mid">${esc(S.players[p].name)}: ${!S.wager[p]?'no bet':(S.ans[p]===S.clue.c?'+':'−')+S.wager[p]}</span></div>`).join('')}</div>`;
     else h+=(end?stats():'')+board();
     if(end)h+=record();
-    h+=btn(S.ready[i]?'Waiting for partner…':end?'Rematch':'Continue',()=>doAct({a:end?'rematch':'next'}),'pri',S.ready[i]);
+    h+=btn(S.ready[i]?(S.players.length>2?'Waiting for the others…':'Waiting for partner…'):end?'Rematch':'Continue',()=>doAct({a:end?'rematch':'next'}),'pri',S.ready[i]);
     if(end)h+=btn('Change game',()=>doAct({a:'lobby'}))+btn('Leave',()=>{LS.set('save',null);quit()},'alt');
   }
   /* skip redraw when nothing visible changed, so animations and inputs stay put */
@@ -172610,7 +172671,7 @@ let lastScore='';
 /* quit needs a second tap, so a stray touch cannot end a match */
 let quitArm=0;
 function running(){return!!(S&&S.phase!=='lobby'&&S.phase!=='end')}
-function cancelMatch(){clearTimeout(hostTimer);clearTimeout(buzzTimer);FG=null;deadline=0;S=Object.assign({phase:'lobby'},keep());S.players=S.players.slice(0,conn?2:1);push()}
+function cancelMatch(){clearTimeout(hostTimer);clearTimeout(buzzTimer);FG=null;deadline=0;S=Object.assign({phase:'lobby'},keep());S.players=S.players.filter((p,k)=>k===0||!p.bot&&(k===1?conn:X.has(p.pid)));push()}
 $('#quit').onclick=()=>{const b=$('#quit'),end=running();if(Date.now()-quitArm>3000){quitArm=Date.now();b.textContent=end?'Tap again to end':'Tap again to quit';setTimeout(()=>{quitArm=0;b.textContent=running()?'End game':'Quit'},3000);return}
   quitArm=0;if(end&&role==='host')cancelMatch();else if(end&&conn&&conn.open)send({t:'cancel'});else{if(role==='host')LS.set('save',null);quit()}};
 function choose(n){const key=S.game==='board'?S.step:S.round+'.'+S.qi,tag=S.mid+':'+key+':';
